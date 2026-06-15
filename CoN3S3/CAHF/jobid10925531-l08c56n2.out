@@ -1,0 +1,843 @@
+#INFO: **** input file is /lustre/home/1500017803/new_dmet/spin-state/Neale2020-Co6/CAHF_r/cahf.py ****
+import numpy as np
+from pyscf import scf, gto
+from embed_sim import cahf, rdiis
+import time
+
+start = time.time()
+title = 'Neale2020-Co6'
+
+mol = gto.M(atom='Neale2020-Co6.xyz',
+        basis={'default':'ccpvtz'}, symmetry=0 ,spin = 0 ,charge = +3,verbose= 4)
+
+mf = cahf.CAHF(mol, ncas=5, nelecas=6, spin=0).x2c()
+mf.diis = rdiis.RDIIS(rdiis_prop='dS', imp_idx=mol.search_ao_label(['Co.*d']), power=0.2)
+mf.diis.ent_conv_tol=0.9
+
+chk_fname = title + '_cahf.chk'
+
+mf.chkfile = chk_fname
+mf.init_guess = 'atom'
+mf.level_shift = 4.0
+mf.max_cycle = 1000
+mf.conv_tol = 1e-9
+mf.kernel()
+mf_end_time = time.time()
+print('mf_time', mf_end_time - start)
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='l08c56n2', release='4.18.0-425.3.1.el8.x86_64', version='#1 SMP Wed Nov 9 20:13:27 UTC 2022', machine='x86_64')  Threads 64
+Python 3.11.7 (main, Dec 15 2023, 18:12:31) [GCC 11.2.0]
+numpy 1.26.3  scipy 1.12.0
+Date: Mon Apr 27 16:41:15 2026
+PySCF version 2.4.0
+PySCF path  /lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf
+
+[ENV] PYSCF_TMPDIR /lustre/home/1500017803/mytmp
+[CONFIG] conf_file /lustre/home/1500017803/.pyscf_conf.py
+[INPUT] verbose = 4
+[INPUT] num. atoms = 45
+[INPUT] num. electrons = 186
+[INPUT] charge = 3
+[INPUT] spin (= nelec alpha-beta = 2S) = 0
+[INPUT] symmetry 0 subgroup None
+[INPUT] Mole.unit = angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 Co     0.878385783609   0.001529850493   0.000559876564 AA    1.659908562733   0.002890998444   0.001058013369 Bohr   0.0
+[INPUT]  2 S     -0.383693029222   0.480984642138   1.781496010950 AA   -0.725074741133   0.908929243763   3.366539552701 Bohr   0.0
+[INPUT]  3 S     -0.383324259517   1.302267797333  -1.307755685377 AA   -0.724377867389   2.460929477799  -2.471300083205 Bohr   0.0
+[INPUT]  4 S     -0.378114841972  -1.784415261169  -0.472807245482 AA   -0.714533494961  -3.372056136104  -0.893476203671 Bohr   0.0
+[INPUT]  5 N      2.018373476855  -1.139278424340   1.298404440576 AA    3.814173088343  -2.152924201629   2.453628791608 Bohr   0.0
+[INPUT]  6 N      2.014140432682   1.698735939758   0.342640565690 AA    3.806173794182   3.210145684098   0.647496828320 Bohr   0.0
+[INPUT]  7 N      2.018428094092  -0.549215462295  -1.637230198469 AA    3.814276299962  -1.037866807113  -3.093916677973 Bohr   0.0
+[INPUT]  8 C     -4.156269947789  -0.008355808934  -0.001997064962 AA   -7.854211901082  -0.015790190435  -0.003773905830 Bohr   0.0
+[INPUT]  9 C     -2.601031894162  -0.004851079839  -0.001445594880 AA   -4.915237921225  -0.009167212305  -0.002731778411 Bohr   0.0
+[INPUT] 10 C     -2.163615043504   0.072779762867   1.479201963454 AA   -4.088639871211   0.137533819230   2.795286593848 Bohr   0.0
+[INPUT] 11 C     -2.164474853214   1.239878602748  -0.807525281154 AA   -4.090264676083   2.343030986902  -1.526001620044 Bohr   0.0
+[INPUT] 12 C     -2.159361241971  -1.324193359257  -0.675248194425 AA   -4.080601351326  -2.502362784963  -1.276034153571 Bohr   0.0
+[INPUT] 13 C      0.212707119112  -0.814188847831   2.952894095854 AA    0.401958199867  -1.538593936076   5.580161116009 Bohr   0.0
+[INPUT] 14 C      0.207274687597   2.965150398980  -0.767559343429 AA    0.391692392113   5.603322172217  -1.450476943432 Bohr   0.0
+[INPUT] 15 C      0.218697731112  -2.151606751974  -2.180176230610 AA    0.413278815865  -4.065947488995  -4.119935979139 Bohr   0.0
+[INPUT] 16 C      1.714618250789  -0.895576200018   2.755120205638 AA    3.240158902172  -1.692393741713   5.206422628911 Bohr   0.0
+[INPUT] 17 C      1.709289122209   2.838477877471  -0.596318726208 AA    3.230088308674   5.363945799058  -1.126879075482 Bohr   0.0
+[INPUT] 18 C      1.719912560722  -1.934529346525  -2.152442364182 AA    3.250163697963  -3.655730644866  -4.067526567215 Bohr   0.0
+[INPUT] 19 H      3.032189965604  -1.034927156812   1.162219633355 AA    5.730008592647  -1.955728885250   2.196276803632 Bohr   0.0
+[INPUT] 20 H      1.826506119495  -2.130330868078   1.098563010927 AA    3.451596330687  -4.025741895375   2.075983221229 Bohr   0.0
+[INPUT] 21 H      3.028409029694   1.531086256391   0.321969139789 AA    5.722863659282   2.893333697665   0.608433494764 Bohr   0.0
+[INPUT] 22 H      1.819875918313   2.020016762171   1.300728954515 AA    3.439067066304   3.817278447534   2.458021486326 Bohr   0.0
+[INPUT] 23 H      3.032168937051  -0.478617317372  -1.480393275894 AA    5.729968854441  -0.904455648308  -2.797537848087 Bohr   0.0
+[INPUT] 24 H      1.822200210548   0.117516101554  -2.396079227892 AA    3.443459342061   0.222073247163  -4.527933513476 Bohr   0.0
+[INPUT] 25 H     -4.547712880188  -0.173710417230  -1.015366403199 AA   -8.593931836713  -0.328265113548  -1.918764418131 Bohr   0.0
+[INPUT] 26 H     -4.550928170415   0.950406484794   0.362050135443 AA   -8.600007854652   1.796007963272   0.684175599348 Bohr   0.0
+[INPUT] 27 H     -4.546438309487  -0.804645301417   0.646975162838 AA   -8.591523247161  -1.520559247096   1.222605867160 Bohr   0.0
+[INPUT] 28 H     -2.709889146079   0.879256103674   1.989453176276 AA   -5.120948314020   1.661553229296   3.759521640808 Bohr   0.0
+[INPUT] 29 H     -2.379027788544  -0.868559584579   2.004111446800 AA   -4.495710963077  -1.641339737720   3.787221757558 Bohr   0.0
+[INPUT] 30 H     -2.708571625807   1.278354733531  -1.762337745640 AA   -5.118458561544   2.415740336416  -3.330335678243 Bohr   0.0
+[INPUT] 31 H     -2.382812019558   2.164349776274  -0.254607884204 AA   -4.502862123286   4.090028314921  -0.481139170301 Bohr   0.0
+[INPUT] 32 H     -2.702813930905  -2.171572139111  -0.232824543932 AA   -5.107578095070  -4.103676602655  -0.439974623109 Bohr   0.0
+[INPUT] 33 H     -2.374450494080  -1.307858054182  -1.752951876258 AA   -4.487061130149  -2.471493532211  -3.312598955670 Bohr   0.0
+[INPUT] 34 H     -0.295975118548  -1.763050532637   2.731460203424 AA   -0.559311913742  -3.331682650452   5.161711704621 Bohr   0.0
+[INPUT] 35 H     -0.048542740837  -0.492653953594   3.971320019806 AA   -0.091732485518  -0.930981046477   7.504707190436 Bohr   0.0
+[INPUT] 36 H     -0.303190872437   3.243721530161   0.165140908284 AA   -0.572947712375   6.129745316359   0.312071088618 Bohr   0.0
+[INPUT] 37 H     -0.055300797851   3.687333966321  -1.553877436813 AA   -0.104503362408   6.968051326153  -2.936402786718 Bohr   0.0
+[INPUT] 38 H     -0.292055721348  -1.487623739869  -2.891827493751 AA   -0.551905326460  -2.811201444754  -5.464761962678 Bohr   0.0
+[INPUT] 39 H     -0.039419190229  -3.195404753604  -2.409667001545 AA   -0.074491473585  -6.038439841445  -4.553610684322 Bohr   0.0
+[INPUT] 40 H      2.211649678515   0.034169552502   3.063858491400 AA    4.179412175876   0.064571096028   5.789853433169 Bohr   0.0
+[INPUT] 41 H      2.132567488702  -1.707731794913   3.370817277732 AA    4.029968495798  -3.227145386598   6.369921470865 Bohr   0.0
+[INPUT] 42 H      2.124262055614   3.778445244762  -0.199321434245 AA    4.014273501917   7.140226689265  -0.376662921478 Bohr   0.0
+[INPUT] 43 H      2.208215612719   2.643000993057  -1.555343692625 AA    4.172922732028   4.994548023831  -2.939173608630 Bohr   0.0
+[INPUT] 44 H      2.138168786161  -2.061533670598  -3.163531530905 AA    4.040553413939  -3.895734034000  -5.978208179837 Bohr   0.0
+[INPUT] 45 H      2.219702856467  -2.664015550802  -1.500601243234 AA    4.194630476638  -5.034259782599  -2.835725371894 Bohr   0.0
+
+nuclear repulsion = 2785.78124251023
+number of shells = 324
+number of NR pGTOs = 1328
+number of NR cGTOs = 968
+basis = {'default': 'ccpvtz'}
+ecp = {}
+CPU time:         6.91
+/lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf/dft/libxc.py:771: UserWarning: Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, corresponding to the original definition by Stephens et al. (issue 1480) and the same as the B3LYP functional in Gaussian. To restore the VWN5 definition, you can put the setting "B3LYP_WITH_VWN5 = True" in pyscf_conf.py
+  warnings.warn('Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, '
+
+
+******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eCAHF'> ********
+method = sfX2C1eCAHF
+initial guess = atom
+damping factor = 0
+level_shift factor = 4.0
+DIIS = <embed_sim.rdiis.RDIIS object at 0x14868b120110>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 1000
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = Neale2020-Co6_cahf.chk
+max_memory 216631 MB (current use 73 MB)
+num. doubly occ = 93  num. singly occ = 0
+
+
+******** <class 'pyscf.x2c.sfx2c1e.SpinFreeX2CHelper'> ********
+approx = 1e
+xuncontract = 1
+<class 'pyscf.x2c.sfx2c1e.sfX2C1eCAHF'> does not have attributes  spin exchange_b nelecas frac coulomb_a beta ncas alpha
+Set gradient conv threshold to 3.16228e-05
+Initial guess from the superpostion of atomic densties.
+Spherically averaged atomic HF for {'H', 'S', 'C', 'N', 'Co'}
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmpxlbvlg5h
+max_memory 216631 MB (current use 165 MB)
+atom = Co
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -1380.24763712883
+cycle= 1 E= -1377.52051230215  delta_E= 2.73  |g|=    0  |ddm|= 3.36
+cycle= 2 E= -1376.0400283218  delta_E= 1.48  |g|=    0  |ddm|= 9.16
+cycle= 3 E= -1380.51168101155  delta_E= -4.47  |g|=    0  |ddm|= 7.93
+cycle= 4 E= -1380.81464829336  delta_E= -0.303  |g|=    0  |ddm|= 0.627
+cycle= 5 E= -1380.81482160165  delta_E= -0.000173  |g|=    0  |ddm|= 0.158
+cycle= 6 E= -1380.81495309151  delta_E= -0.000131  |g|=    0  |ddm|= 0.0216
+cycle= 7 E= -1380.81495666703  delta_E= -3.58e-06  |g|=    0  |ddm|= 0.00398
+cycle= 8 E= -1380.81495666861  delta_E= -1.58e-09  |g|=    0  |ddm|= 0.000306
+cycle= 9 E= -1380.81495666862  delta_E= -8.19e-12  |g|=    0  |ddm|= 7.77e-06
+Extra cycle  E= -1380.81495666862  delta_E= -2.27e-13  |g|=    0  |ddm|= 1.55e-06
+Atomic HF for atom  Co  converged. SCF energy = -1380.81495666862
+
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmpeytl3lfh
+max_memory 216631 MB (current use 181 MB)
+atom = S
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -397.183022934179
+cycle= 1 E= -397.197543003149  delta_E= -0.0145  |g|=    0  |ddm|= 0.164
+cycle= 2 E= -397.197903758354  delta_E= -0.000361  |g|=    0  |ddm|= 0.0422
+cycle= 3 E= -397.197932789068  delta_E= -2.9e-05  |g|=    0  |ddm|= 0.00884
+cycle= 4 E= -397.19793331388  delta_E= -5.25e-07  |g|=    0  |ddm|= 0.0023
+cycle= 5 E= -397.197933314293  delta_E= -4.13e-10  |g|=    0  |ddm|= 6.94e-05
+Extra cycle  E= -397.197933314293  delta_E= -3.41e-13  |g|=    0  |ddm|= 6.45e-07
+Atomic HF for atom  S  converged. SCF energy = -397.197933314293
+
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmp41ryvhyp
+max_memory 216631 MB (current use 188 MB)
+atom = N
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -53.7910894998339
+cycle= 1 E= -53.835769150508  delta_E= -0.0447  |g|=    0  |ddm|= 0.358
+cycle= 2 E= -53.8424092799505  delta_E= -0.00664  |g|=    0  |ddm|= 0.155
+cycle= 3 E= -53.8438316559379  delta_E= -0.00142  |g|=    0  |ddm|= 0.0429
+cycle= 4 E= -53.8438454674913  delta_E= -1.38e-05  |g|=    0  |ddm|= 0.0078
+cycle= 5 E= -53.8438454779105  delta_E= -1.04e-08  |g|=    0  |ddm|= 0.000169
+cycle= 6 E= -53.8438454779153  delta_E= -4.78e-12  |g|=    0  |ddm|= 4.11e-06
+Extra cycle  E= -53.8438454779153  delta_E= -1.42e-14  |g|=    0  |ddm|= 9.48e-08
+Atomic HF for atom  N  converged. SCF energy = -53.8438454779153
+
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmpqpzzxnwb
+max_memory 216631 MB (current use 189 MB)
+atom = C
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -37.2844686898707
+cycle= 1 E= -37.3302101856305  delta_E= -0.0457  |g|=    0  |ddm|= 0.391
+cycle= 2 E= -37.3359728665857  delta_E= -0.00576  |g|=    0  |ddm|= 0.154
+cycle= 3 E= -37.3369258051904  delta_E= -0.000953  |g|=    0  |ddm|= 0.0393
+cycle= 4 E= -37.3369351688905  delta_E= -9.36e-06  |g|=    0  |ddm|= 0.00718
+cycle= 5 E= -37.3369351798556  delta_E= -1.1e-08  |g|=    0  |ddm|= 0.000316
+cycle= 6 E= -37.3369351800702  delta_E= -2.15e-10  |g|=    0  |ddm|= 2.06e-05
+Extra cycle  E= -37.3369351800703  delta_E= -4.26e-14  |g|=    0  |ddm|= 2.16e-07
+Atomic HF for atom  C  converged. SCF energy = -37.3369351800703
+
+
+
+******** 1 electron system ********
+Atomic HF for atom  H  converged. SCF energy = -0.499809811301843
+
+init E= -3189.48603324251
+  HOMO = 3.28534060656158  LUMO = 3.32370288475637
+cycle= 1 E= -3169.61383284365  delta_E= 19.9  |g|= 7.44  |ddm|= 5.64
+----------RDIIS-Entropy 3.724
+  HOMO = 1.68181745640808  LUMO = 2.96564990885225
+cycle= 2 E= -3174.30073244826  delta_E= -4.69  |g|= 4.36  |ddm|= 4.22
+----------RDIIS-Entropy 3.204
+  HOMO = 1.54505824443328  LUMO = 3.0564548320344
+cycle= 3 E= -3176.29710855709  delta_E=   -2  |g|= 1.92  |ddm|= 6.59
+----------RDIIS-Entropy 2.863
+  HOMO = 1.54519396936477  LUMO = 3.28560708824934
+cycle= 4 E= -3177.50944794633  delta_E= -1.21  |g|= 1.45  |ddm|= 4.98
+----------RDIIS-Entropy 2.552
+  HOMO = 1.47044164309916  LUMO = 3.52615157276908
+cycle= 5 E= -3178.42610881495  delta_E= -0.917  |g|= 1.25  |ddm|= 1.47
+----------RDIIS-Entropy 2.277
+  HOMO = 1.43952500177491  LUMO = 3.6886291424099
+cycle= 6 E= -3179.11677190634  delta_E= -0.691  |g|= 1.07  |ddm|= 3.41
+----------RDIIS-Entropy 1.991
+  HOMO = 1.48487807391194  LUMO = 3.714461863603
+cycle= 7 E= -3179.54988953318  delta_E= -0.433  |g|= 0.925  |ddm|= 3.69
+----------RDIIS-Entropy 1.810
+  HOMO = 1.33397532394112  LUMO = 3.71285993214697
+cycle= 8 E= -3179.81843690093  delta_E= -0.269  |g|= 0.58  |ddm|= 1.16
+----------RDIIS-Entropy 1.712
+  HOMO = 1.36675671387668  LUMO = 3.71950370646244
+cycle= 9 E= -3179.9524203141  delta_E= -0.134  |g|= 0.509  |ddm|= 0.717
+----------RDIIS-Entropy 1.647
+  HOMO = 1.38267138570429  LUMO = 3.72814752004986
+cycle= 10 E= -3180.0493549218  delta_E= -0.0969  |g|= 0.394  |ddm|= 0.568
+----------RDIIS-Entropy 1.608
+  HOMO = 1.32202760480717  LUMO = 3.73754345332923
+cycle= 11 E= -3180.05785922818  delta_E= -0.0085  |g|= 0.669  |ddm|= 0.723
+----------RDIIS-Entropy 1.579
+  HOMO = 1.35457799589383  LUMO = 3.72968904132206
+cycle= 12 E= -3180.0850514533  delta_E= -0.0272  |g|= 0.523  |ddm|= 1.83
+----------RDIIS-Entropy 1.559
+  HOMO = 1.33276899563473  LUMO = 3.73097849051248
+cycle= 13 E= -3180.10147168351  delta_E= -0.0164  |g|= 0.55  |ddm|= 1.24
+----------RDIIS-Entropy 1.540
+  HOMO = 1.39442754566692  LUMO = 3.7355292147336
+cycle= 14 E= -3180.13904082575  delta_E= -0.0376  |g|= 0.506  |ddm|= 0.594
+----------RDIIS-Entropy 1.530
+  HOMO = 1.46916509932813  LUMO = 3.74185031152806
+cycle= 15 E= -3180.1712729964  delta_E= -0.0322  |g|= 0.376  |ddm|= 1.06
+----------RDIIS-Entropy 1.526
+  HOMO = 1.34198781993124  LUMO = 3.7390301108117
+cycle= 16 E= -3180.17682824107  delta_E= -0.00556  |g|= 0.394  |ddm|= 0.707
+----------RDIIS-Entropy 1.518
+  HOMO = 1.37723427911789  LUMO = 3.73891252590672
+cycle= 17 E= -3180.18523246487  delta_E= -0.0084  |g|= 0.501  |ddm|= 1.11
+----------RDIIS-Entropy 1.512
+  HOMO = 1.36135529926102  LUMO = 3.73768869918085
+cycle= 18 E= -3180.18492148879  delta_E= 0.000311  |g|= 0.324  |ddm|= 0.954
+----------RDIIS-Entropy 1.504
+  HOMO = 1.34987743247221  LUMO = 3.73525931951354
+cycle= 19 E= -3180.1789614334  delta_E= 0.00596  |g|= 0.467  |ddm|= 0.691
+----------RDIIS-Entropy 1.502
+  HOMO = 1.41862151628661  LUMO = 3.73431422061693
+cycle= 20 E= -3180.19366821538  delta_E= -0.0147  |g|= 0.359  |ddm|=  1.2
+----------RDIIS-Entropy 1.505
+  HOMO = 1.41666653361991  LUMO = 3.73616749606552
+cycle= 21 E= -3180.20659918966  delta_E= -0.0129  |g|= 0.272  |ddm|= 1.63
+----------RDIIS-Entropy 1.508
+  HOMO = 1.45424799613722  LUMO = 3.73992093861274
+cycle= 22 E= -3180.2161771567  delta_E= -0.00958  |g|= 0.226  |ddm|= 0.345
+----------RDIIS-Entropy 1.512
+  HOMO = 1.43871695179937  LUMO = 3.74039403191823
+cycle= 23 E= -3180.22238305084  delta_E= -0.00621  |g|= 0.201  |ddm|= 0.391
+----------RDIIS-Entropy 1.514
+  HOMO = 1.4252326106974  LUMO = 3.73899176297217
+cycle= 24 E= -3180.2259964586  delta_E= -0.00361  |g|= 0.154  |ddm|= 0.385
+----------RDIIS-Entropy 1.516
+  HOMO = 1.44423674443376  LUMO = 3.73821126510334
+cycle= 25 E= -3180.22798246955  delta_E= -0.00199  |g|= 0.173  |ddm|= 0.558
+----------RDIIS-Entropy 1.519
+  HOMO = 1.43945316793031  LUMO = 3.73811665294998
+cycle= 26 E= -3180.22899434118  delta_E= -0.00101  |g|= 0.144  |ddm|= 0.28
+----------RDIIS-Entropy 1.521
+  HOMO = 1.43374300766082  LUMO = 3.73822743029244
+cycle= 27 E= -3180.2296020427  delta_E= -0.000608  |g|= 0.16  |ddm|= 0.0849
+----------RDIIS-Entropy 1.522
+  HOMO = 1.41822285989195  LUMO = 3.73818179389473
+cycle= 28 E= -3180.23137304923  delta_E= -0.00177  |g|= 0.115  |ddm|= 0.23
+----------RDIIS-Entropy 1.523
+  HOMO = 1.42591562458883  LUMO = 3.73783776373225
+cycle= 29 E= -3180.23166581757  delta_E= -0.000293  |g|= 0.144  |ddm|= 0.477
+----------RDIIS-Entropy 1.524
+  HOMO = 1.42081475338603  LUMO = 3.73713805415604
+cycle= 30 E= -3180.23241564492  delta_E= -0.00075  |g|= 0.158  |ddm|= 0.109
+----------RDIIS-Entropy 1.524
+  HOMO = 1.41769736939689  LUMO = 3.73645665383133
+cycle= 31 E= -3180.23335020573  delta_E= -0.000935  |g|= 0.159  |ddm|= 0.0963
+----------RDIIS-Entropy 1.525
+  HOMO = 1.41595389419774  LUMO = 3.73665142939755
+cycle= 32 E= -3180.23442444363  delta_E= -0.00107  |g|= 0.157  |ddm|= 0.0752
+----------RDIIS-Entropy 1.525
+  HOMO = 1.40385923375588  LUMO = 3.73675478062061
+cycle= 33 E= -3180.23582949445  delta_E= -0.00141  |g|= 0.172  |ddm|= 0.34
+----------RDIIS-Entropy 1.525
+  HOMO = 1.4157134112061  LUMO = 3.73708578629329
+cycle= 34 E= -3180.23648286628  delta_E= -0.000653  |g|= 0.11  |ddm|= 0.341
+----------RDIIS-Entropy 1.525
+  HOMO = 1.39383196622443  LUMO = 3.73482131718424
+cycle= 35 E= -3180.23764814062  delta_E= -0.00117  |g|= 0.104  |ddm|= 0.356
+----------RDIIS-Entropy 1.525
+  HOMO = 1.41405865935513  LUMO = 3.73553799102524
+cycle= 36 E= -3180.23833662233  delta_E= -0.000688  |g|= 0.122  |ddm|= 0.145
+----------RDIIS-Entropy 1.526
+  HOMO = 1.40948050150729  LUMO = 3.73584779851738
+cycle= 37 E= -3180.23967369515  delta_E= -0.00134  |g|= 0.0764  |ddm|= 0.658
+----------RDIIS-Entropy 1.526
+  HOMO = 1.41777530880218  LUMO = 3.73638453061683
+cycle= 38 E= -3180.24035340009  delta_E= -0.00068  |g|= 0.0704  |ddm|= 0.151
+----------RDIIS-Entropy 1.526
+  HOMO = 1.4198684164608  LUMO = 3.73648570554137
+cycle= 39 E= -3180.24098220455  delta_E= -0.000629  |g|= 0.0562  |ddm|= 0.073
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42113756785152  LUMO = 3.73635935036465
+cycle= 40 E= -3180.24142818943  delta_E= -0.000446  |g|= 0.0588  |ddm|= 0.0424
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42275284549647  LUMO = 3.73638269840439
+cycle= 41 E= -3180.24178593684  delta_E= -0.000358  |g|= 0.0661  |ddm|= 0.0271
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42478903954864  LUMO = 3.73647248353555
+cycle= 42 E= -3180.24212344469  delta_E= -0.000338  |g|= 0.0632  |ddm|= 0.104
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42577179423391  LUMO = 3.73655495120281
+cycle= 43 E= -3180.24235739099  delta_E= -0.000234  |g|= 0.0702  |ddm|= 0.0525
+----------RDIIS-Entropy 1.528
+  HOMO = 1.42271041621641  LUMO = 3.73646156463428
+cycle= 44 E= -3180.24260824011  delta_E= -0.000251  |g|= 0.0901  |ddm|= 0.174
+----------RDIIS-Entropy 1.528
+  HOMO = 1.42108510950339  LUMO = 3.7357948003105
+cycle= 45 E= -3180.2425779836  delta_E= 3.03e-05  |g|= 0.112  |ddm|= 0.148
+----------RDIIS-Entropy 1.528
+  HOMO = 1.41029948796966  LUMO = 3.73468763316796
+cycle= 46 E= -3180.24310948036  delta_E= -0.000531  |g|= 0.0821  |ddm|= 0.396
+----------RDIIS-Entropy 1.527
+  HOMO = 1.41643973971522  LUMO = 3.73330918175135
+cycle= 47 E= -3180.24296446999  delta_E= 0.000145  |g|= 0.203  |ddm|= 0.224
+----------RDIIS-Entropy 1.527
+  HOMO = 1.40335821412905  LUMO = 3.72579933386732
+cycle= 48 E= -3180.24070605258  delta_E= 0.00226  |g|= 0.267  |ddm|= 0.397
+----------RDIIS-Entropy 1.526
+  HOMO = 1.42669106504553  LUMO = 3.73721448396282
+cycle= 49 E= -3180.24433247665  delta_E= -0.00363  |g|= 0.108  |ddm|= 0.317
+----------RDIIS-Entropy 1.527
+  HOMO = 1.41647538207512  LUMO = 3.7371209303858
+cycle= 50 E= -3180.24581172382  delta_E= -0.00148  |g|= 0.0702  |ddm|= 0.134
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42457474783311  LUMO = 3.73696154439943
+cycle= 51 E= -3180.24642449706  delta_E= -0.000613  |g|= 0.0586  |ddm|= 0.131
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42577306491621  LUMO = 3.73676532981736
+cycle= 52 E= -3180.24679570462  delta_E= -0.000371  |g|= 0.0524  |ddm|= 0.128
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42595203359487  LUMO = 3.73674884666116
+cycle= 53 E= -3180.24708633929  delta_E= -0.000291  |g|= 0.0608  |ddm|= 0.0433
+----------RDIIS-Entropy 1.527
+  HOMO = 1.41765547361417  LUMO = 3.73626476419255
+cycle= 54 E= -3180.24741014562  delta_E= -0.000324  |g|= 0.0829  |ddm|= 0.0989
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42028463253228  LUMO = 3.73559002323904
+cycle= 55 E= -3180.24656944466  delta_E= 0.000841  |g|= 0.162  |ddm|= 0.543
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42251479035465  LUMO = 3.73596572553935
+cycle= 56 E= -3180.24777960846  delta_E= -0.00121  |g|= 0.14  |ddm|= 0.444
+----------RDIIS-Entropy 1.527
+  HOMO = 1.42211939264298  LUMO = 3.73590098386194
+cycle= 57 E= -3180.24833876681  delta_E= -0.000559  |g|= 0.111  |ddm|= 0.333
+----------RDIIS-Entropy 1.526
+  HOMO = 1.45102482045193  LUMO = 3.73292451394239
+cycle= 58 E= -3180.24589085588  delta_E= 0.00245  |g|= 0.217  |ddm|= 0.629
+----------RDIIS-Entropy 1.524
+  HOMO = 1.41173026916055  LUMO = 3.7366459268473
+cycle= 59 E= -3180.24896211548  delta_E= -0.00307  |g|= 0.137  |ddm|= 0.635
+----------RDIIS-Entropy 1.523
+  HOMO = 1.40116445780129  LUMO = 3.73532022538996
+cycle= 60 E= -3180.24669167678  delta_E= 0.00227  |g|= 0.546  |ddm|= 0.986
+----------RDIIS-Entropy 1.486
+  HOMO = 1.69778729978168  LUMO = 3.69300218760894
+cycle= 61 E= -3180.24203469594  delta_E= 0.00466  |g|= 0.64  |ddm|= 1.83
+----------RDIIS-Entropy 1.219
+  HOMO = 1.54789683029627  LUMO = 3.7411837948272
+cycle= 62 E= -3180.25857404795  delta_E= -0.0165  |g|= 0.902  |ddm|= 2.82
+----------RDIIS-Entropy 1.091
+  HOMO = 1.61572083937077  LUMO = 3.73654442977882
+cycle= 63 E= -3180.29092890952  delta_E= -0.0324  |g|= 0.628  |ddm|= 1.62
+----------RDIIS-Entropy 0.970
+  HOMO = 1.54850584937354  LUMO = 3.72560850386133
+cycle= 64 E= -3180.32075573828  delta_E= -0.0298  |g|= 0.406  |ddm|= 2.06
+----------RDIIS-Entropy 0.903
+  HOMO = 1.53237617399238  LUMO = 3.7193458664886
+cycle= 65 E= -3180.34530593268  delta_E= -0.0246  |g|= 0.246  |ddm|= 1.06
+----------RDIIS-Entropy 0.864
+  HOMO = 1.32244290849487  LUMO = 3.72637745040495
+cycle= 66 E= -3180.35949868498  delta_E= -0.0142  |g|= 0.222  |ddm|= 0.475
+----------RDIIS-Entropy 0.859
+  HOMO = 1.31810456165048  LUMO = 3.72751110992961
+cycle= 67 E= -3180.367105314  delta_E= -0.00761  |g|= 0.161  |ddm|= 0.352
+----------RDIIS-Entropy 0.858
+  HOMO = 1.30069477430449  LUMO = 3.72689997198795
+cycle= 68 E= -3180.37384928156  delta_E= -0.00674  |g|= 0.13  |ddm|= 0.125
+----------RDIIS-Entropy 0.855
+  HOMO = 1.2870358141869  LUMO = 3.72607723820841
+cycle= 69 E= -3180.38085359143  delta_E= -0.007  |g|= 0.133  |ddm|= 0.252
+----------RDIIS-Entropy 0.850
+  HOMO = 1.26968473314717  LUMO = 3.7247682835359
+cycle= 70 E= -3180.38816295943  delta_E= -0.00731  |g|= 0.114  |ddm|= 0.276
+----------RDIIS-Entropy 0.845
+  HOMO = 1.27775100212489  LUMO = 3.72507481383204
+cycle= 71 E= -3180.39440886445  delta_E= -0.00625  |g|= 0.0916  |ddm|= 0.0953
+----------RDIIS-Entropy 0.840
+  HOMO = 1.2756102080276  LUMO = 3.72519544959908
+cycle= 72 E= -3180.39986592567  delta_E= -0.00546  |g|= 0.0827  |ddm|= 0.0862
+----------RDIIS-Entropy 0.837
+  HOMO = 1.27135388338768  LUMO = 3.72510353126689
+cycle= 73 E= -3180.40431159756  delta_E= -0.00445  |g|= 0.0761  |ddm|= 0.0647
+----------RDIIS-Entropy 0.834
+  HOMO = 1.27124397181193  LUMO = 3.72469653660366
+cycle= 74 E= -3180.40754589483  delta_E= -0.00323  |g|= 0.071  |ddm|= 0.0908
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27190505641129  LUMO = 3.72474339698576
+cycle= 75 E= -3180.41057372929  delta_E= -0.00303  |g|= 0.0653  |ddm|= 0.0501
+----------RDIIS-Entropy 0.829
+  HOMO = 1.27304144697761  LUMO = 3.72494272494752
+cycle= 76 E= -3180.41328131577  delta_E= -0.00271  |g|= 0.0621  |ddm|= 0.0641
+----------RDIIS-Entropy 0.828
+  HOMO = 1.26945856035155  LUMO = 3.72491195944
+cycle= 77 E= -3180.4152811163  delta_E= -0.002  |g|= 0.058  |ddm|= 0.0464
+----------RDIIS-Entropy 0.828
+  HOMO = 1.26841639897503  LUMO = 3.72498453257109
+cycle= 78 E= -3180.41642601646  delta_E= -0.00114  |g|= 0.0577  |ddm|= 0.0483
+----------RDIIS-Entropy 0.827
+  HOMO = 1.26988023988628  LUMO = 3.72507594618736
+cycle= 79 E= -3180.41747469391  delta_E= -0.00105  |g|= 0.0557  |ddm|= 0.0269
+----------RDIIS-Entropy 0.828
+  HOMO = 1.27096790732312  LUMO = 3.7251407153788
+cycle= 80 E= -3180.41838204546  delta_E= -0.000907  |g|= 0.0533  |ddm|= 0.0251
+----------RDIIS-Entropy 0.828
+  HOMO = 1.27202234530725  LUMO = 3.7251311095279
+cycle= 81 E= -3180.41926915935  delta_E= -0.000887  |g|= 0.0512  |ddm|= 0.027
+----------RDIIS-Entropy 0.828
+  HOMO = 1.27448399927513  LUMO = 3.72526125228827
+cycle= 82 E= -3180.42028217505  delta_E= -0.00101  |g|= 0.0466  |ddm|= 0.0606
+----------RDIIS-Entropy 0.828
+  HOMO = 1.27445555339039  LUMO = 3.72528736741355
+cycle= 83 E= -3180.42092847968  delta_E= -0.000646  |g|= 0.0398  |ddm|= 0.0289
+----------RDIIS-Entropy 0.829
+  HOMO = 1.27323378651333  LUMO = 3.72516264040902
+cycle= 84 E= -3180.42136638852  delta_E= -0.000438  |g|= 0.039  |ddm|= 0.0521
+----------RDIIS-Entropy 0.829
+  HOMO = 1.27326938736738  LUMO = 3.72519896234529
+cycle= 85 E= -3180.42173856776  delta_E= -0.000372  |g|= 0.0378  |ddm|= 0.0155
+----------RDIIS-Entropy 0.829
+  HOMO = 1.27343076416792  LUMO = 3.72521147710314
+cycle= 86 E= -3180.42207950533  delta_E= -0.000341  |g|= 0.0366  |ddm|= 0.0102
+----------RDIIS-Entropy 0.829
+  HOMO = 1.27446912571093  LUMO = 3.72524531868685
+cycle= 87 E= -3180.42234418818  delta_E= -0.000265  |g|= 0.0354  |ddm|= 0.0137
+----------RDIIS-Entropy 0.830
+  HOMO = 1.27423828914554  LUMO = 3.72523639590086
+cycle= 88 E= -3180.42261628282  delta_E= -0.000272  |g|= 0.034  |ddm|= 0.00895
+----------RDIIS-Entropy 0.830
+  HOMO = 1.27605332154406  LUMO = 3.72525254191755
+cycle= 89 E= -3180.42291409396  delta_E= -0.000298  |g|= 0.0329  |ddm|= 0.022
+----------RDIIS-Entropy 0.830
+  HOMO = 1.27802678446799  LUMO = 3.72533280197533
+cycle= 90 E= -3180.42335153912  delta_E= -0.000437  |g|= 0.0287  |ddm|= 0.055
+----------RDIIS-Entropy 0.830
+  HOMO = 1.27683059325448  LUMO = 3.72539196742084
+cycle= 91 E= -3180.42361639615  delta_E= -0.000265  |g|= 0.0241  |ddm|= 0.0316
+----------RDIIS-Entropy 0.830
+  HOMO = 1.27628679899501  LUMO = 3.72532744544453
+cycle= 92 E= -3180.42376490146  delta_E= -0.000149  |g|= 0.0229  |ddm|= 0.0331
+----------RDIIS-Entropy 0.830
+  HOMO = 1.27529471509338  LUMO = 3.72527332341661
+cycle= 93 E= -3180.42391869378  delta_E= -0.000154  |g|= 0.0234  |ddm|= 0.0141
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27475021011056  LUMO = 3.72521741789628
+cycle= 94 E= -3180.42410223661  delta_E= -0.000184  |g|= 0.0217  |ddm|= 0.0174
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27602921209276  LUMO = 3.72528426474942
+cycle= 95 E= -3180.42417858997  delta_E= -7.64e-05  |g|= 0.0206  |ddm|= 0.00981
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27576870264851  LUMO = 3.72528359444369
+cycle= 96 E= -3180.42420904215  delta_E= -3.05e-05  |g|= 0.0208  |ddm|= 0.00728
+----------RDIIS-Entropy 0.831
+  HOMO = 1.2767127689012  LUMO = 3.72525255781613
+cycle= 97 E= -3180.42431593012  delta_E= -0.000107  |g|= 0.0198  |ddm|= 0.0163
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27734727946659  LUMO = 3.72537456693696
+cycle= 98 E= -3180.42454089738  delta_E= -0.000225  |g|= 0.0162  |ddm|= 0.0268
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27708452795301  LUMO = 3.72539164941495
+cycle= 99 E= -3180.42465424595  delta_E= -0.000113  |g|= 0.0149  |ddm|= 0.0223
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27659764278908  LUMO = 3.7253554920361
+cycle= 100 E= -3180.42472517777  delta_E= -7.09e-05  |g|= 0.0143  |ddm|= 0.0246
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27518755445277  LUMO = 3.7252596262856
+cycle= 101 E= -3180.42480302779  delta_E= -7.79e-05  |g|= 0.014  |ddm|= 0.0185
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27595895099328  LUMO = 3.72527293905474
+cycle= 102 E= -3180.42487526188  delta_E= -7.22e-05  |g|= 0.0125  |ddm|= 0.0157
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27670735827654  LUMO = 3.72534709953831
+cycle= 103 E= -3180.42491392752  delta_E= -3.87e-05  |g|= 0.0123  |ddm|= 0.00933
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27623501653922  LUMO = 3.72532363862488
+cycle= 104 E= -3180.42496080294  delta_E= -4.69e-05  |g|= 0.0112  |ddm|= 0.0129
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27698750041747  LUMO = 3.72533571138793
+cycle= 105 E= -3180.42499193897  delta_E= -3.11e-05  |g|= 0.011  |ddm|= 0.0137
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27705566318469  LUMO = 3.72540329253153
+cycle= 106 E= -3180.42504113128  delta_E= -4.92e-05  |g|= 0.00939  |ddm|= 0.0207
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27665731232561  LUMO = 3.72538454136572
+cycle= 107 E= -3180.42506524452  delta_E= -2.41e-05  |g|= 0.00942  |ddm|= 0.00615
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27637956607643  LUMO = 3.72535301194142
+cycle= 108 E= -3180.42508325634  delta_E= -1.8e-05  |g|= 0.00932  |ddm|= 0.0124
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27592539524546  LUMO = 3.72529917108105
+cycle= 109 E= -3180.4251229601  delta_E= -3.97e-05  |g|= 0.00871  |ddm|= 0.0132
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27661465720491  LUMO = 3.7253341010301
+cycle= 110 E= -3180.42514611852  delta_E= -2.32e-05  |g|= 0.00791  |ddm|= 0.00632
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27683322383439  LUMO = 3.72536767159355
+cycle= 111 E= -3180.42515944299  delta_E= -1.33e-05  |g|= 0.00763  |ddm|= 0.0048
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27679100854661  LUMO = 3.72537968615216
+cycle= 112 E= -3180.42517337479  delta_E= -1.39e-05  |g|= 0.00742  |ddm|= 0.0141
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27690804200117  LUMO = 3.72537816825702
+cycle= 113 E= -3180.42519386773  delta_E= -2.05e-05  |g|= 0.00712  |ddm|= 0.00634
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27681295113808  LUMO = 3.72540395465386
+cycle= 114 E= -3180.42520941276  delta_E= -1.55e-05  |g|= 0.00626  |ddm|= 0.0151
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27664626687252  LUMO = 3.72537260878773
+cycle= 115 E= -3180.42522026555  delta_E= -1.09e-05  |g|= 0.00591  |ddm|= 0.00648
+----------RDIIS-Entropy 0.831
+  HOMO = 1.27656388966564  LUMO = 3.72536020862449
+cycle= 116 E= -3180.42522900615  delta_E= -8.74e-06  |g|= 0.00576  |ddm|= 0.00749
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27670533105816  LUMO = 3.72533728077249
+cycle= 117 E= -3180.42524368376  delta_E= -1.47e-05  |g|= 0.0052  |ddm|= 0.00903
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27679682634109  LUMO = 3.72536484349311
+cycle= 118 E= -3180.42525047969  delta_E= -6.8e-06  |g|= 0.00489  |ddm|= 0.00601
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27686882489946  LUMO = 3.72538602135515
+cycle= 119 E= -3180.42525405567  delta_E= -3.58e-06  |g|= 0.0049  |ddm|= 0.00373
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27679906328698  LUMO = 3.72539477556596
+cycle= 120 E= -3180.42526102391  delta_E= -6.97e-06  |g|= 0.00471  |ddm|= 0.00691
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27681410301944  LUMO = 3.7253909206362
+cycle= 121 E= -3180.42526948805  delta_E= -8.46e-06  |g|= 0.00455  |ddm|= 0.0071
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27677610737404  LUMO = 3.72538257056957
+cycle= 122 E= -3180.42527658637  delta_E= -7.1e-06  |g|= 0.00405  |ddm|= 0.00371
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27680393919642  LUMO = 3.72537895801265
+cycle= 123 E= -3180.42528038986  delta_E= -3.8e-06  |g|= 0.00374  |ddm|= 0.00585
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27675554883639  LUMO = 3.72536689003028
+cycle= 124 E= -3180.42528483998  delta_E= -4.45e-06  |g|= 0.00367  |ddm|= 0.00377
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27683515950964  LUMO = 3.72536849290348
+cycle= 125 E= -3180.42528981618  delta_E= -4.98e-06  |g|= 0.00311  |ddm|= 0.00696
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27683675801229  LUMO = 3.7253826540015
+cycle= 126 E= -3180.42529272397  delta_E= -2.91e-06  |g|= 0.00302  |ddm|= 0.00218
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27682525097307  LUMO = 3.72538948930567
+cycle= 127 E= -3180.42529560126  delta_E= -2.88e-06  |g|= 0.00304  |ddm|= 0.00279
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27682029902751  LUMO = 3.72540083996034
+cycle= 128 E= -3180.4252976816  delta_E= -2.08e-06  |g|= 0.00283  |ddm|= 0.00315
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27690009471687  LUMO = 3.72539221882924
+cycle= 129 E= -3180.42530027222  delta_E= -2.59e-06  |g|= 0.00282  |ddm|= 0.00403
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27687195666564  LUMO = 3.72538337269991
+cycle= 130 E= -3180.42530259212  delta_E= -2.32e-06  |g|= 0.0027  |ddm|= 0.0036
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27683767123275  LUMO = 3.72538052089215
+cycle= 131 E= -3180.4253044501  delta_E= -1.86e-06  |g|= 0.00255  |ddm|= 0.00206
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27677907006262  LUMO = 3.72537651695753
+cycle= 132 E= -3180.42530712173  delta_E= -2.67e-06  |g|= 0.00208  |ddm|= 0.00254
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27686105941107  LUMO = 3.72538552436833
+cycle= 133 E= -3180.42530901789  delta_E= -1.9e-06  |g|= 0.00188  |ddm|= 0.00224
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27686418063413  LUMO = 3.72538922385383
+cycle= 134 E= -3180.42531051155  delta_E= -1.49e-06  |g|= 0.00171  |ddm|= 0.00185
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27685172458342  LUMO = 3.7253943364389
+cycle= 135 E= -3180.42531144502  delta_E= -9.33e-07  |g|= 0.00168  |ddm|= 0.00195
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27688995403374  LUMO = 3.72539544373219
+cycle= 136 E= -3180.42531236245  delta_E= -9.17e-07  |g|= 0.00166  |ddm|= 0.00122
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27694536858571  LUMO = 3.72539174036146
+cycle= 137 E= -3180.42531320157  delta_E= -8.39e-07  |g|= 0.00164  |ddm|= 0.00134
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27688597152874  LUMO = 3.7253888803882
+cycle= 138 E= -3180.42531381875  delta_E= -6.17e-07  |g|= 0.00158  |ddm|= 0.00219
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2768491008341  LUMO = 3.72538788295171
+cycle= 139 E= -3180.42531451594  delta_E= -6.97e-07  |g|= 0.00149  |ddm|= 0.00146
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27683745986983  LUMO = 3.72538793449041
+cycle= 140 E= -3180.42531561611  delta_E= -1.1e-06  |g|= 0.00123  |ddm|= 0.00123
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2768908379939  LUMO = 3.72539395124978
+cycle= 141 E= -3180.42531624523  delta_E= -6.29e-07  |g|= 0.00105  |ddm|= 0.000674
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27688949004623  LUMO = 3.725394230647
+cycle= 142 E= -3180.42531666615  delta_E= -4.21e-07  |g|= 0.00102  |ddm|= 0.001
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27689866353181  LUMO = 3.72539516857096
+cycle= 143 E= -3180.425316954  delta_E= -2.88e-07  |g|= 0.000989  |ddm|= 0.000837
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692777559247  LUMO = 3.72539443981393
+cycle= 144 E= -3180.42531732163  delta_E= -3.68e-07  |g|= 0.00097  |ddm|= 0.001
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691862809184  LUMO = 3.72539253009672
+cycle= 145 E= -3180.42531765028  delta_E= -3.29e-07  |g|= 0.00098  |ddm|= 0.000968
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27687795974416  LUMO = 3.72539203990923
+cycle= 146 E= -3180.4253178868  delta_E= -2.37e-07  |g|= 0.000865  |ddm|= 0.00114
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27687233465487  LUMO = 3.72539258609102
+cycle= 147 E= -3180.42531816733  delta_E= -2.81e-07  |g|= 0.000898  |ddm|= 0.00121
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27689167743591  LUMO = 3.72539498870712
+cycle= 148 E= -3180.42531848461  delta_E= -3.17e-07  |g|= 0.000714  |ddm|= 0.00114
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691811557759  LUMO = 3.72539716345256
+cycle= 149 E= -3180.42531862483  delta_E= -1.4e-07  |g|= 0.000641  |ddm|= 0.000333
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692062589918  LUMO = 3.72539634893717
+cycle= 150 E= -3180.42531873704  delta_E= -1.12e-07  |g|= 0.000625  |ddm|= 0.000387
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692077643194  LUMO = 3.72539634684865
+cycle= 151 E= -3180.42531882521  delta_E= -8.82e-08  |g|= 0.000617  |ddm|= 0.000377
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2769184952071  LUMO = 3.72539391520811
+cycle= 152 E= -3180.42531899429  delta_E= -1.69e-07  |g|= 0.000594  |ddm|= 0.000622
+----------RDIIS-Entropy 0.832
+  HOMO = 1.276894002377  LUMO = 3.72539367241152
+cycle= 153 E= -3180.425319127  delta_E= -1.33e-07  |g|= 0.000531  |ddm|= 0.00104
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27688887928674  LUMO = 3.72539455849718
+cycle= 154 E= -3180.4253192277  delta_E= -1.01e-07  |g|= 0.000526  |ddm|= 0.000379
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27690842901774  LUMO = 3.72539595918394
+cycle= 155 E= -3180.42531932996  delta_E= -1.02e-07  |g|= 0.000483  |ddm|= 0.00101
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691974287508  LUMO = 3.72539711693174
+cycle= 156 E= -3180.42531940929  delta_E= -7.93e-08  |g|= 0.000444  |ddm|= 0.000525
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692090689294  LUMO = 3.72539688981887
+cycle= 157 E= -3180.42531947293  delta_E= -6.36e-08  |g|= 0.000389  |ddm|= 0.000527
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692301823067  LUMO = 3.72539627227542
+cycle= 158 E= -3180.42531952487  delta_E= -5.19e-08  |g|= 0.000356  |ddm|= 0.000196
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691563381808  LUMO = 3.72539609748689
+cycle= 159 E= -3180.42531956358  delta_E= -3.87e-08  |g|= 0.000345  |ddm|= 0.000228
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27690859685102  LUMO = 3.72539595663317
+cycle= 160 E= -3180.42531959041  delta_E= -2.68e-08  |g|= 0.000326  |ddm|= 0.000338
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27690036496433  LUMO = 3.72539575399996
+cycle= 161 E= -3180.4253196359  delta_E= -4.55e-08  |g|= 0.000318  |ddm|= 0.000452
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691237216048  LUMO = 3.72539642072277
+cycle= 162 E= -3180.42531967457  delta_E= -3.87e-08  |g|= 0.000281  |ddm|= 0.000516
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692318258644  LUMO = 3.72539702444605
+cycle= 163 E= -3180.42531970885  delta_E= -3.43e-08  |g|= 0.000275  |ddm|= 0.000367
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692715997039  LUMO = 3.72539755134583
+cycle= 164 E= -3180.42531973666  delta_E= -2.78e-08  |g|= 0.000249  |ddm|= 0.000289
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692369791492  LUMO = 3.72539740379667
+cycle= 165 E= -3180.42531975697  delta_E= -2.03e-08  |g|= 0.000236  |ddm|= 0.000311
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2769202667946  LUMO = 3.72539692743258
+cycle= 166 E= -3180.42531977127  delta_E= -1.43e-08  |g|= 0.000224  |ddm|= 0.000186
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691244796844  LUMO = 3.72539646017126
+cycle= 167 E= -3180.42531978846  delta_E= -1.72e-08  |g|= 0.000204  |ddm|= 0.000142
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691417318713  LUMO = 3.72539686035867
+cycle= 168 E= -3180.42531980061  delta_E= -1.22e-08  |g|= 0.000195  |ddm|= 0.000133
+----------RDIIS-Entropy 0.832
+  HOMO = 1.276913656724  LUMO = 3.72539683573151
+cycle= 169 E= -3180.42531981651  delta_E= -1.59e-08  |g|= 0.000174  |ddm|= 0.000209
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692557171683  LUMO = 3.72539733334453
+cycle= 170 E= -3180.42531982978  delta_E= -1.33e-08  |g|= 0.000164  |ddm|= 0.000298
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692801932127  LUMO = 3.72539769646275
+cycle= 171 E= -3180.42531984082  delta_E= -1.1e-08  |g|= 0.000149  |ddm|= 0.00014
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692537634114  LUMO = 3.72539787078181
+cycle= 172 E= -3180.42531984808  delta_E= -7.26e-09  |g|= 0.000141  |ddm|= 0.000187
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692172325862  LUMO = 3.72539754525053
+cycle= 173 E= -3180.42531985428  delta_E= -6.21e-09  |g|= 0.000139  |ddm|= 9.82e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27691890599933  LUMO = 3.72539719102703
+cycle= 174 E= -3180.42531985989  delta_E= -5.61e-09  |g|= 0.000136  |ddm|= 0.000133
+----------RDIIS-Entropy 0.832
+  HOMO = 1.276915408866  LUMO = 3.72539705073813
+cycle= 175 E= -3180.4253198661  delta_E= -6.21e-09  |g|= 0.000124  |ddm|= 0.000112
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692128319305  LUMO = 3.72539741809539
+cycle= 176 E= -3180.42531987118  delta_E= -5.07e-09  |g|= 0.000114  |ddm|= 9.72e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2769231478961  LUMO = 3.72539753231154
+cycle= 177 E= -3180.42531987641  delta_E= -5.24e-09  |g|= 9.97e-05  |ddm|= 9.66e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692816894095  LUMO = 3.72539781659344
+cycle= 178 E= -3180.4253198806  delta_E= -4.18e-09  |g|= 9.33e-05  |ddm|= 0.000102
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692595171064  LUMO = 3.7253979306777
+cycle= 179 E= -3180.4253198836  delta_E= -3.01e-09  |g|= 8.59e-05  |ddm|= 0.000134
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692311883558  LUMO = 3.72539784229969
+cycle= 180 E= -3180.42531988604  delta_E= -2.44e-09  |g|= 8.05e-05  |ddm|= 7.01e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692090274161  LUMO = 3.72539759021488
+cycle= 181 E= -3180.42531988817  delta_E= -2.13e-09  |g|= 7.94e-05  |ddm|= 7.49e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692052977403  LUMO = 3.72539746312777
+cycle= 182 E= -3180.42531989025  delta_E= -2.08e-09  |g|= 8.02e-05  |ddm|= 7.35e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692165424745  LUMO = 3.72539755604623
+cycle= 183 E= -3180.42531989242  delta_E= -2.17e-09  |g|= 7.39e-05  |ddm|= 8e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692549563864  LUMO = 3.72539781544407
+cycle= 184 E= -3180.42531989417  delta_E= -1.76e-09  |g|= 6.62e-05  |ddm|= 5.87e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692594889359  LUMO = 3.72539789318899
+cycle= 185 E= -3180.42531989592  delta_E= -1.74e-09  |g|= 5.95e-05  |ddm|= 4.87e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692652944917  LUMO = 3.72539798178951
+cycle= 186 E= -3180.42531989712  delta_E= -1.2e-09  |g|= 5.31e-05  |ddm|= 4.26e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692438904217  LUMO = 3.72539796663953
+cycle= 187 E= -3180.42531989804  delta_E= -9.2e-10  |g|= 5.1e-05  |ddm|= 6.69e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692257390079  LUMO = 3.72539783511839
+cycle= 188 E= -3180.42531989889  delta_E= -8.53e-10  |g|= 4.82e-05  |ddm|= 4.73e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692262367693  LUMO = 3.72539771820043
+cycle= 189 E= -3180.4253198997  delta_E= -8.1e-10  |g|= 4.47e-05  |ddm|= 6.28e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692380621875  LUMO = 3.72539774060479
+cycle= 190 E= -3180.4253199005  delta_E= -7.96e-10  |g|= 4.43e-05  |ddm|= 4.69e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2769253582595  LUMO = 3.72539789144894
+cycle= 191 E= -3180.42531990123  delta_E= -7.31e-10  |g|= 4.23e-05  |ddm|= 3.83e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692624535417  LUMO = 3.72539800823277
+cycle= 192 E= -3180.42531990183  delta_E= -6.05e-10  |g|= 3.92e-05  |ddm|= 4.19e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2769255859595  LUMO = 3.72539801555552
+cycle= 193 E= -3180.42531990235  delta_E= -5.14e-10  |g|= 3.5e-05  |ddm|= 3.1e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.27692532562302  LUMO = 3.72539801022238
+cycle= 194 E= -3180.42531990269  delta_E= -3.47e-10  |g|= 3.28e-05  |ddm|= 2.34e-05
+----------RDIIS-Entropy 0.832
+  HOMO = 1.2769240640076  LUMO = 3.72539795936247
+cycle= 195 E= -3180.42531990301  delta_E= -3.22e-10  |g|= 3.02e-05  |ddm|= 1.9e-05
+converged SCF energy = -3180.42531990301
+mf_time 5115.242272377014
+Script execution time (seconds): 5157

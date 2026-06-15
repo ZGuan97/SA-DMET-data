@@ -1,0 +1,299 @@
+#INFO: **** input file is /lustre/home/1500017803/new_dmet/spin-state/Neale2020-Co6/ROHF-S-0/rohf.py ****
+import numpy as np
+from pyscf import scf, gto
+from embed_sim import rdiis
+import time
+
+start = time.time()
+title = 'Neale2020-Co6'
+
+mol = gto.M(atom='Neale2020-Co6.xyz',
+        basis={'default':'ccpvtz'}, symmetry=0 ,spin = 0 ,charge = +3,verbose= 4)
+
+mf = scf.rohf.ROHF(mol).x2c()
+# mf.diis = rdiis.RDIIS(rdiis_prop='dS',imp_idx=mol.search_ao_label(['Co.*d']),power=0.2)
+
+chk_fname = title + '_rohf.chk'
+
+mf.chkfile = chk_fname
+mf.init_guess = 'atom'
+mf.level_shift = .1
+mf.max_cycle = 1000
+mf.conv_tol = 1e-9
+mf.kernel()
+mf_end_time = time.time()
+print('mf_time', mf_end_time - start)
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='l02c15n2', release='4.18.0-425.3.1.el8.x86_64', version='#1 SMP Wed Nov 9 20:13:27 UTC 2022', machine='x86_64')  Threads 64
+Python 3.11.7 (main, Dec 15 2023, 18:12:31) [GCC 11.2.0]
+numpy 1.26.3  scipy 1.12.0
+Date: Mon Apr 27 15:23:49 2026
+PySCF version 2.4.0
+PySCF path  /lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf
+
+[ENV] PYSCF_TMPDIR /lustre/home/1500017803/mytmp
+[CONFIG] conf_file /lustre/home/1500017803/.pyscf_conf.py
+[INPUT] verbose = 4
+[INPUT] num. atoms = 45
+[INPUT] num. electrons = 186
+[INPUT] charge = 3
+[INPUT] spin (= nelec alpha-beta = 2S) = 0
+[INPUT] symmetry 0 subgroup None
+[INPUT] Mole.unit = angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 Co     0.878385783609   0.001529850493   0.000559876564 AA    1.659908562733   0.002890998444   0.001058013369 Bohr   0.0
+[INPUT]  2 S     -0.383693029222   0.480984642138   1.781496010950 AA   -0.725074741133   0.908929243763   3.366539552701 Bohr   0.0
+[INPUT]  3 S     -0.383324259517   1.302267797333  -1.307755685377 AA   -0.724377867389   2.460929477799  -2.471300083205 Bohr   0.0
+[INPUT]  4 S     -0.378114841972  -1.784415261169  -0.472807245482 AA   -0.714533494961  -3.372056136104  -0.893476203671 Bohr   0.0
+[INPUT]  5 N      2.018373476855  -1.139278424340   1.298404440576 AA    3.814173088343  -2.152924201629   2.453628791608 Bohr   0.0
+[INPUT]  6 N      2.014140432682   1.698735939758   0.342640565690 AA    3.806173794182   3.210145684098   0.647496828320 Bohr   0.0
+[INPUT]  7 N      2.018428094092  -0.549215462295  -1.637230198469 AA    3.814276299962  -1.037866807113  -3.093916677973 Bohr   0.0
+[INPUT]  8 C     -4.156269947789  -0.008355808934  -0.001997064962 AA   -7.854211901082  -0.015790190435  -0.003773905830 Bohr   0.0
+[INPUT]  9 C     -2.601031894162  -0.004851079839  -0.001445594880 AA   -4.915237921225  -0.009167212305  -0.002731778411 Bohr   0.0
+[INPUT] 10 C     -2.163615043504   0.072779762867   1.479201963454 AA   -4.088639871211   0.137533819230   2.795286593848 Bohr   0.0
+[INPUT] 11 C     -2.164474853214   1.239878602748  -0.807525281154 AA   -4.090264676083   2.343030986902  -1.526001620044 Bohr   0.0
+[INPUT] 12 C     -2.159361241971  -1.324193359257  -0.675248194425 AA   -4.080601351326  -2.502362784963  -1.276034153571 Bohr   0.0
+[INPUT] 13 C      0.212707119112  -0.814188847831   2.952894095854 AA    0.401958199867  -1.538593936076   5.580161116009 Bohr   0.0
+[INPUT] 14 C      0.207274687597   2.965150398980  -0.767559343429 AA    0.391692392113   5.603322172217  -1.450476943432 Bohr   0.0
+[INPUT] 15 C      0.218697731112  -2.151606751974  -2.180176230610 AA    0.413278815865  -4.065947488995  -4.119935979139 Bohr   0.0
+[INPUT] 16 C      1.714618250789  -0.895576200018   2.755120205638 AA    3.240158902172  -1.692393741713   5.206422628911 Bohr   0.0
+[INPUT] 17 C      1.709289122209   2.838477877471  -0.596318726208 AA    3.230088308674   5.363945799058  -1.126879075482 Bohr   0.0
+[INPUT] 18 C      1.719912560722  -1.934529346525  -2.152442364182 AA    3.250163697963  -3.655730644866  -4.067526567215 Bohr   0.0
+[INPUT] 19 H      3.032189965604  -1.034927156812   1.162219633355 AA    5.730008592647  -1.955728885250   2.196276803632 Bohr   0.0
+[INPUT] 20 H      1.826506119495  -2.130330868078   1.098563010927 AA    3.451596330687  -4.025741895375   2.075983221229 Bohr   0.0
+[INPUT] 21 H      3.028409029694   1.531086256391   0.321969139789 AA    5.722863659282   2.893333697665   0.608433494764 Bohr   0.0
+[INPUT] 22 H      1.819875918313   2.020016762171   1.300728954515 AA    3.439067066304   3.817278447534   2.458021486326 Bohr   0.0
+[INPUT] 23 H      3.032168937051  -0.478617317372  -1.480393275894 AA    5.729968854441  -0.904455648308  -2.797537848087 Bohr   0.0
+[INPUT] 24 H      1.822200210548   0.117516101554  -2.396079227892 AA    3.443459342061   0.222073247163  -4.527933513476 Bohr   0.0
+[INPUT] 25 H     -4.547712880188  -0.173710417230  -1.015366403199 AA   -8.593931836713  -0.328265113548  -1.918764418131 Bohr   0.0
+[INPUT] 26 H     -4.550928170415   0.950406484794   0.362050135443 AA   -8.600007854652   1.796007963272   0.684175599348 Bohr   0.0
+[INPUT] 27 H     -4.546438309487  -0.804645301417   0.646975162838 AA   -8.591523247161  -1.520559247096   1.222605867160 Bohr   0.0
+[INPUT] 28 H     -2.709889146079   0.879256103674   1.989453176276 AA   -5.120948314020   1.661553229296   3.759521640808 Bohr   0.0
+[INPUT] 29 H     -2.379027788544  -0.868559584579   2.004111446800 AA   -4.495710963077  -1.641339737720   3.787221757558 Bohr   0.0
+[INPUT] 30 H     -2.708571625807   1.278354733531  -1.762337745640 AA   -5.118458561544   2.415740336416  -3.330335678243 Bohr   0.0
+[INPUT] 31 H     -2.382812019558   2.164349776274  -0.254607884204 AA   -4.502862123286   4.090028314921  -0.481139170301 Bohr   0.0
+[INPUT] 32 H     -2.702813930905  -2.171572139111  -0.232824543932 AA   -5.107578095070  -4.103676602655  -0.439974623109 Bohr   0.0
+[INPUT] 33 H     -2.374450494080  -1.307858054182  -1.752951876258 AA   -4.487061130149  -2.471493532211  -3.312598955670 Bohr   0.0
+[INPUT] 34 H     -0.295975118548  -1.763050532637   2.731460203424 AA   -0.559311913742  -3.331682650452   5.161711704621 Bohr   0.0
+[INPUT] 35 H     -0.048542740837  -0.492653953594   3.971320019806 AA   -0.091732485518  -0.930981046477   7.504707190436 Bohr   0.0
+[INPUT] 36 H     -0.303190872437   3.243721530161   0.165140908284 AA   -0.572947712375   6.129745316359   0.312071088618 Bohr   0.0
+[INPUT] 37 H     -0.055300797851   3.687333966321  -1.553877436813 AA   -0.104503362408   6.968051326153  -2.936402786718 Bohr   0.0
+[INPUT] 38 H     -0.292055721348  -1.487623739869  -2.891827493751 AA   -0.551905326460  -2.811201444754  -5.464761962678 Bohr   0.0
+[INPUT] 39 H     -0.039419190229  -3.195404753604  -2.409667001545 AA   -0.074491473585  -6.038439841445  -4.553610684322 Bohr   0.0
+[INPUT] 40 H      2.211649678515   0.034169552502   3.063858491400 AA    4.179412175876   0.064571096028   5.789853433169 Bohr   0.0
+[INPUT] 41 H      2.132567488702  -1.707731794913   3.370817277732 AA    4.029968495798  -3.227145386598   6.369921470865 Bohr   0.0
+[INPUT] 42 H      2.124262055614   3.778445244762  -0.199321434245 AA    4.014273501917   7.140226689265  -0.376662921478 Bohr   0.0
+[INPUT] 43 H      2.208215612719   2.643000993057  -1.555343692625 AA    4.172922732028   4.994548023831  -2.939173608630 Bohr   0.0
+[INPUT] 44 H      2.138168786161  -2.061533670598  -3.163531530905 AA    4.040553413939  -3.895734034000  -5.978208179837 Bohr   0.0
+[INPUT] 45 H      2.219702856467  -2.664015550802  -1.500601243234 AA    4.194630476638  -5.034259782599  -2.835725371894 Bohr   0.0
+
+nuclear repulsion = 2785.78124251023
+number of shells = 324
+number of NR pGTOs = 1328
+number of NR cGTOs = 968
+basis = {'default': 'ccpvtz'}
+ecp = {}
+CPU time:         6.95
+/lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf/dft/libxc.py:771: UserWarning: Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, corresponding to the original definition by Stephens et al. (issue 1480) and the same as the B3LYP functional in Gaussian. To restore the VWN5 definition, you can put the setting "B3LYP_WITH_VWN5 = True" in pyscf_conf.py
+  warnings.warn('Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, '
+
+
+******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eROHF'> ********
+method = sfX2C1eROHF
+initial guess = atom
+damping factor = 0
+level_shift factor = 0.1
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 1000
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = Neale2020-Co6_rohf.chk
+max_memory 211283 MB (current use 69 MB)
+num. doubly occ = 93  num. singly occ = 0
+
+
+******** <class 'pyscf.x2c.sfx2c1e.SpinFreeX2CHelper'> ********
+approx = 1e
+xuncontract = 1
+Set gradient conv threshold to 3.16228e-05
+Initial guess from the superpostion of atomic densties.
+Spherically averaged atomic HF for {'H', 'C', 'Co', 'N', 'S'}
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmpsms0rdbj
+max_memory 211283 MB (current use 148 MB)
+atom = Co
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -1380.24763712883
+cycle= 1 E= -1377.52051230214  delta_E= 2.73  |g|=    0  |ddm|= 3.36
+cycle= 2 E= -1376.04002832179  delta_E= 1.48  |g|=    0  |ddm|= 9.16
+cycle= 3 E= -1380.51168101155  delta_E= -4.47  |g|=    0  |ddm|= 7.93
+cycle= 4 E= -1380.81464829336  delta_E= -0.303  |g|=    0  |ddm|= 0.627
+cycle= 5 E= -1380.81482160165  delta_E= -0.000173  |g|=    0  |ddm|= 0.158
+cycle= 6 E= -1380.81495309151  delta_E= -0.000131  |g|=    0  |ddm|= 0.0216
+cycle= 7 E= -1380.81495666703  delta_E= -3.58e-06  |g|=    0  |ddm|= 0.00398
+cycle= 8 E= -1380.81495666861  delta_E= -1.58e-09  |g|=    0  |ddm|= 0.000306
+cycle= 9 E= -1380.81495666862  delta_E= -5e-12  |g|=    0  |ddm|= 7.77e-06
+Extra cycle  E= -1380.81495666862  delta_E= -2.5e-12  |g|=    0  |ddm|= 1.55e-06
+Atomic HF for atom  Co  converged. SCF energy = -1380.81495666862
+
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmp9urbpoyg
+max_memory 211283 MB (current use 166 MB)
+atom = S
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -397.183022934179
+cycle= 1 E= -397.197543003149  delta_E= -0.0145  |g|=    0  |ddm|= 0.164
+cycle= 2 E= -397.197903758354  delta_E= -0.000361  |g|=    0  |ddm|= 0.0422
+cycle= 3 E= -397.197932789068  delta_E= -2.9e-05  |g|=    0  |ddm|= 0.00884
+cycle= 4 E= -397.19793331388  delta_E= -5.25e-07  |g|=    0  |ddm|= 0.0023
+cycle= 5 E= -397.197933314293  delta_E= -4.13e-10  |g|=    0  |ddm|= 6.94e-05
+Extra cycle  E= -397.197933314293  delta_E= -3.41e-13  |g|=    0  |ddm|= 6.45e-07
+Atomic HF for atom  S  converged. SCF energy = -397.197933314293
+
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmpfdaqt_69
+max_memory 211283 MB (current use 174 MB)
+atom = N
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -53.7910894998339
+cycle= 1 E= -53.835769150508  delta_E= -0.0447  |g|=    0  |ddm|= 0.358
+cycle= 2 E= -53.8424092799505  delta_E= -0.00664  |g|=    0  |ddm|= 0.155
+cycle= 3 E= -53.8438316559379  delta_E= -0.00142  |g|=    0  |ddm|= 0.0429
+cycle= 4 E= -53.8438454674913  delta_E= -1.38e-05  |g|=    0  |ddm|= 0.0078
+cycle= 5 E= -53.8438454779105  delta_E= -1.04e-08  |g|=    0  |ddm|= 0.000169
+cycle= 6 E= -53.8438454779153  delta_E= -4.81e-12  |g|=    0  |ddm|= 4.11e-06
+Extra cycle  E= -53.8438454779153  delta_E= -2.84e-14  |g|=    0  |ddm|= 9.48e-08
+Atomic HF for atom  N  converged. SCF energy = -53.8438454779153
+
+
+
+******** <class 'pyscf.scf.atom_hf.AtomSphAverageRHF'> ********
+method = AtomSphAverageRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /lustre/home/1500017803/mytmp/tmpxod9h0yj
+max_memory 211283 MB (current use 175 MB)
+atom = C
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -37.2844686898707
+cycle= 1 E= -37.3302101856306  delta_E= -0.0457  |g|=    0  |ddm|= 0.391
+cycle= 2 E= -37.3359728665857  delta_E= -0.00576  |g|=    0  |ddm|= 0.154
+cycle= 3 E= -37.3369258051903  delta_E= -0.000953  |g|=    0  |ddm|= 0.0393
+cycle= 4 E= -37.3369351688905  delta_E= -9.36e-06  |g|=    0  |ddm|= 0.00718
+cycle= 5 E= -37.3369351798556  delta_E= -1.1e-08  |g|=    0  |ddm|= 0.000316
+cycle= 6 E= -37.3369351800703  delta_E= -2.15e-10  |g|=    0  |ddm|= 2.06e-05
+Extra cycle  E= -37.3369351800703  delta_E= -7.11e-15  |g|=    0  |ddm|= 2.16e-07
+Atomic HF for atom  C  converged. SCF energy = -37.3369351800703
+
+
+
+******** 1 electron system ********
+Atomic HF for atom  H  converged. SCF energy = -0.499809811301843
+
+init E= -3189.48603324252
+  HOMO = -0.201886700847622  LUMO = -0.020147123107814
+cycle= 1 E= -3179.69278455219  delta_E= 9.79  |g|= 2.16  |ddm|= 4.29
+  HOMO = -0.825810363648125  LUMO = -0.591113236770273
+cycle= 2 E= -3178.65723514213  delta_E= 1.04  |g|= 4.31  |ddm|= 3.63
+  HOMO = -0.787014270188749  LUMO = -0.273909485571189
+cycle= 3 E= -3180.50824347709  delta_E= -1.85  |g|= 0.379  |ddm|= 3.12
+  HOMO = -0.737155581646349  LUMO = -0.167156126069388
+cycle= 4 E= -3180.58436063176  delta_E= -0.0761  |g|= 0.367  |ddm|= 0.544
+  HOMO = -0.770399302966369  LUMO = -0.175649928525188
+cycle= 5 E= -3180.6191055218  delta_E= -0.0347  |g|= 0.148  |ddm|= 0.441
+  HOMO = -0.772379030147431  LUMO = -0.172909887022758
+cycle= 6 E= -3180.62783669877  delta_E= -0.00873  |g|= 0.0323  |ddm|= 0.431
+  HOMO = -0.774218521426443  LUMO = -0.172754488513542
+cycle= 7 E= -3180.62850355904  delta_E= -0.000667  |g|= 0.0103  |ddm|= 0.0889
+  HOMO = -0.773793804958308  LUMO = -0.172701462346786
+cycle= 8 E= -3180.62859674368  delta_E= -9.32e-05  |g|= 0.0051  |ddm|= 0.0289
+  HOMO = -0.77375611144854  LUMO = -0.172805058641134
+cycle= 9 E= -3180.62861700391  delta_E= -2.03e-05  |g|= 0.00201  |ddm|= 0.017
+  HOMO = -0.773686126643488  LUMO = -0.172854577164404
+cycle= 10 E= -3180.6286217192  delta_E= -4.72e-06  |g|= 0.00129  |ddm|= 0.00488
+  HOMO = -0.773691937177461  LUMO = -0.172866777667381
+cycle= 11 E= -3180.62862373696  delta_E= -2.02e-06  |g|= 0.00106  |ddm|= 0.00224
+  HOMO = -0.773656450190695  LUMO = -0.172882104478055
+cycle= 12 E= -3180.62862586135  delta_E= -2.12e-06  |g|= 0.000857  |ddm|= 0.00267
+  HOMO = -0.773642720756761  LUMO = -0.172872433160727
+cycle= 13 E= -3180.62862810046  delta_E= -2.24e-06  |g|= 0.000595  |ddm|= 0.00353
+  HOMO = -0.773629351001122  LUMO = -0.172889797465841
+cycle= 14 E= -3180.62862964723  delta_E= -1.55e-06  |g|= 0.000332  |ddm|= 0.00392
+  HOMO = -0.77359913283523  LUMO = -0.17287994675338
+cycle= 15 E= -3180.62863003831  delta_E= -3.91e-07  |g|= 0.000229  |ddm|= 0.00188
+  HOMO = -0.773605134156122  LUMO = -0.172887900000634
+cycle= 16 E= -3180.62863017812  delta_E= -1.4e-07  |g|= 0.00014  |ddm|= 0.00124
+  HOMO = -0.773594983703048  LUMO = -0.172888143821568
+cycle= 17 E= -3180.62863022676  delta_E= -4.86e-08  |g|= 8.21e-05  |ddm|= 0.000794
+  HOMO = -0.773596129213757  LUMO = -0.172888419733482
+cycle= 18 E= -3180.62863024019  delta_E= -1.34e-08  |g|= 5.05e-05  |ddm|= 0.000291
+  HOMO = -0.773592899603683  LUMO = -0.172888398479157
+cycle= 19 E= -3180.62863024489  delta_E= -4.69e-09  |g|= 2.4e-05  |ddm|= 0.000203
+  HOMO = -0.77359504095036  LUMO = -0.172888657261729
+cycle= 20 E= -3180.62863024574  delta_E= -8.59e-10  |g|= 7.09e-06  |ddm|= 8.75e-05
+  HOMO = -0.773594741858665  LUMO = -0.272888635154414
+Extra cycle  E= -3180.62863024576  delta_E= -1.46e-11  |g|= 4.64e-06  |ddm|= 1.08e-05
+converged SCF energy = -3180.62863024576
+mf_time 540.5233833789825
+Script execution time (seconds): 575

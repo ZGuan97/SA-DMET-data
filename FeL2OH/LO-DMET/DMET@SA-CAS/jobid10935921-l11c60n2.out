@@ -1,0 +1,369 @@
+#INFO: **** input file is /lustre/home/1500017803/new_dmet/spin-state/FeL2OH/analyze_mocoeff/9e7o-SA111/LO-DMET/CAS/CAS-DMET.py ****
+import numpy as np
+from pyscf import gto, scf
+from embed_sim import rdiis, ssdmet, sacasscf_mixer, siso, myavas
+import time
+
+title = 'FeL2OH'
+
+mol = gto.M(atom='FeL2OH.xyz',
+        basis={'default':'ccpvtz'}, symmetry=0 ,spin = 1 ,charge = 0,verbose= 4)
+
+mf = scf.rohf.ROHF(mol).x2c()
+mf.diis = rdiis.RDIIS(rdiis_prop='dS',imp_idx=mol.search_ao_label(['Fe.*d']),power=0.2)
+
+rohf_start = time.time()
+mf.chkfile = title+'_rohf.chk'
+mf.init_guess = 'chk'
+mf.max_cycle=1000
+mf.level_shift = 1.0
+mf.kernel()
+rohf_end = time.time()
+print('rohf time', rohf_end - rohf_start)
+
+from pyscf import lib
+CASSCF_start = time.time()
+ae_cas = sacasscf_mixer.sacasscf_mixer(mf, ncas=7, nelec=9, statelis=[0, 1, 0, 1, 0, 1])
+mo = lib.chkfile.load(title + '_cas.chk', 'mcscf/mo_coeff')
+ae_cas.kernel(mo)
+print('CASSCF excitation energy')
+print((ae_cas.fcisolver.e_states - np.min(ae_cas.fcisolver.e_states)) * 27.2107)
+CASSCF_end = time.time()
+print('CASSCF time', CASSCF_end - CASSCF_start)
+
+DMET_start = time.time()
+mydmet = ssdmet.SSDMET(ae_cas, title=title, imp_idx=['Fe *'])
+mydmet.build()
+DMET_end = time.time()
+print('DMET time ', DMET_end - DMET_start)
+
+dmet_cas_start = time.time()
+ncas, nelec, mo = mydmet.avas(['Fe 3d'], threshold = 0.1, openshell_option = 3)
+es_cas = sacasscf_mixer.sacasscf_mixer(mydmet.es_mf, ncas, nelec, statelis=[0, 1, 0, 1, 0, 1])
+es_cas.kernel(mo)
+print('CASSCF excitation_ene')
+print((es_cas.e_states - np.min(np.array(es_cas.e_states))) * 27.2107)
+dmet_cas_end = time.time()
+print('DMET-CAS time', dmet_cas_end - dmet_cas_start)
+
+ae_cas = mydmet.total_cas(es_cas)
+ae_cas.analyze()
+np.save('LO-CAS_mo_coeff', ae_cas.mo_coeff)
+
+NEVPT2_start = time.time()
+e_corr = sacasscf_mixer.sacasscf_nevpt2(es_cas)
+es_cas.fcisolver.e_states = es_cas.fcisolver.e_states + e_corr
+print('NEVPT2 excitation energy')
+print((es_cas.fcisolver.e_states - np.min(es_cas.fcisolver.e_states)) * 27.2107)
+NEVPT2_end = time.time()
+print('NEVPT2 time', NEVPT2_end - NEVPT2_start)
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='l11c60n2', release='4.18.0-425.3.1.el8.x86_64', version='#1 SMP Wed Nov 9 20:13:27 UTC 2022', machine='x86_64')  Threads 64
+Python 3.11.7 (main, Dec 15 2023, 18:12:31) [GCC 11.2.0]
+numpy 1.26.3  scipy 1.12.0
+Date: Wed Apr 29 10:30:25 2026
+PySCF version 2.4.0
+PySCF path  /lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf
+
+[ENV] PYSCF_TMPDIR /lustre/home/1500017803/mytmp
+[CONFIG] conf_file /lustre/home/1500017803/.pyscf_conf.py
+[INPUT] verbose = 4
+[INPUT] num. atoms = 23
+[INPUT] num. electrons = 109
+[INPUT] charge = 0
+[INPUT] spin (= nelec alpha-beta = 2S) = 1
+[INPUT] symmetry 0 subgroup None
+[INPUT] Mole.unit = angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 Fe     0.019465000000   0.298652000000   0.000000000000 AA    0.036783519015   0.564370486554   0.000000000000 Bohr   0.0
+[INPUT]  2 N     -1.387794000000  -0.216025000000   1.445197000000 AA   -2.622550577315  -0.408228086059   2.731026526043 Bohr   0.0
+[INPUT]  3 N     -1.387794000000  -0.216025000000  -1.445197000000 AA   -2.622550577315  -0.408228086059  -2.731026526043 Bohr   0.0
+[INPUT]  4 N      1.405569000000  -0.308043000000  -1.433258000000 AA    2.656140459179  -0.582116904589  -2.708465085842 Bohr   0.0
+[INPUT]  5 N      1.405569000000  -0.308043000000   1.433258000000 AA    2.656140459179  -0.582116904589   2.708465085842 Bohr   0.0
+[INPUT]  6 C     -1.221100000000  -0.246714000000   2.757314000000 AA   -2.307544570706  -0.466221891096   5.210568299429 Bohr   0.0
+[INPUT]  7 C      0.016999000000  -0.262301000000   3.415492000000 AA    0.032123454391  -0.495677052200   6.454344460643 Bohr   0.0
+[INPUT]  8 C      1.245173000000  -0.341358000000   2.749115000000 AA    2.353035947703  -0.645073130429   5.195074434934 Bohr   0.0
+[INPUT]  9 C     -1.221100000000  -0.246714000000  -2.757314000000 AA   -2.307544570706  -0.466221891096  -5.210568299429 Bohr   0.0
+[INPUT] 10 C      0.016999000000  -0.262301000000  -3.415492000000 AA    0.032123454391  -0.495677052200  -6.454344460643 Bohr   0.0
+[INPUT] 11 C      1.245173000000  -0.341358000000  -2.749115000000 AA    2.353035947703  -0.645073130429  -5.195074434934 Bohr   0.0
+[INPUT] 12 H     -2.117708000000  -0.283850000000   3.392896000000 AA   -4.001888131800  -0.536398760458   6.411644209132 Bohr   0.0
+[INPUT] 13 H      0.019549000000  -0.292315000000   4.503098000000 AA    0.036942256009  -0.552395292102   8.509621932077 Bohr   0.0
+[INPUT] 14 H      2.140728000000  -0.458784000000   3.376540000000 AA    4.045389627188  -0.866976110332   6.380735848639 Bohr   0.0
+[INPUT] 15 H      2.382386000000  -0.439820000000   1.165658000000 AA    4.502057062998  -0.831139344106   2.202774374908 Bohr   0.0
+[INPUT] 16 H     -2.374967000000  -0.247985000000   1.185034000000 AA   -4.488037184880  -0.468623733000   2.239389708298 Bohr   0.0
+[INPUT] 17 H     -2.374967000000  -0.247985000000  -1.185034000000 AA   -4.488037184880  -0.468623733000  -2.239389708298 Bohr   0.0
+[INPUT] 18 H     -2.117708000000  -0.283850000000  -3.392896000000 AA   -4.001888131800  -0.536398760458  -6.411644209132 Bohr   0.0
+[INPUT] 19 H      0.019549000000  -0.292315000000  -4.503098000000 AA    0.036942256009  -0.552395292102  -8.509621932077 Bohr   0.0
+[INPUT] 20 H      2.140728000000  -0.458784000000  -3.376540000000 AA    4.045389627188  -0.866976110332  -6.380735848639 Bohr   0.0
+[INPUT] 21 H      2.382386000000  -0.439820000000  -1.165658000000 AA    4.502057062998  -0.831139344106  -2.202774374908 Bohr   0.0
+[INPUT] 22 O      0.043617000000   2.150887000000   0.000000000000 AA    0.082424184375   4.064587354887   0.000000000000 Bohr   0.0
+[INPUT] 23 H      0.886764000000   2.632950000000   0.000000000000 AA    1.675741097124   4.975554399674   0.000000000000 Bohr   0.0
+
+nuclear repulsion = 1001.41161591412
+number of shells = 174
+number of NR pGTOs = 769
+number of NR cGTOs = 552
+basis = {'default': 'ccpvtz'}
+ecp = {}
+CPU time:         7.45
+/lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf/dft/libxc.py:771: UserWarning: Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, corresponding to the original definition by Stephens et al. (issue 1480) and the same as the B3LYP functional in Gaussian. To restore the VWN5 definition, you can put the setting "B3LYP_WITH_VWN5 = True" in pyscf_conf.py
+  warnings.warn('Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, '
+
+
+******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eROHF'> ********
+method = sfX2C1eROHF
+initial guess = chk
+damping factor = 0
+level_shift factor = 1.0
+DIIS = <embed_sim.rdiis.RDIIS object at 0x15510f2883d0>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 1000
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = FeL2OH_rohf.chk
+max_memory 223069 MB (current use 113 MB)
+num. doubly occ = 54  num. singly occ = 1
+
+
+******** <class 'pyscf.x2c.sfx2c1e.SpinFreeX2CHelper'> ********
+approx = 1e
+xuncontract = 1
+Set gradient conv threshold to 3.16228e-05
+init E= -1796.4373190828
+  HOMO = 0.283112842098265  LUMO = 1.09052224750913
+cycle= 1 E= -1796.43731908282  delta_E= -1.96e-11  |g|= 5.57e-06  |ddm|= 3.88e-06
+  HOMO = -0.216887458889095  LUMO = 0.0905222376530763
+Extra cycle  E= -1796.43731908284  delta_E= -2.05e-11  |g|= 5.9e-06  |ddm|= 9.2e-06
+converged SCF energy = -1796.43731908284
+rohf time 15.77443528175354
+Attempting SA-CASSCF with
+fix_spin parameter 0.5 on spin multiplicity 2
+1 states with spin multiplicity 2
+fix_spin parameter 0.5 on spin multiplicity 4
+1 states with spin multiplicity 4
+fix_spin parameter 0.5 on spin multiplicity 6
+1 states with spin multiplicity 6
+
+******** <class 'pyscf.mcscf.addons.StateAverageCASSCF'> ********
+CAS (5e+4e, 7o), ncore = 50, nvir = 495
+max_cycle_macro = 50
+max_cycle_micro = 4
+conv_tol = 1e-07
+conv_tol_grad = None
+orbital rotation max_stepsize = 0.02
+orbital rotation threshold for CI restart = 0.01
+augmented hessian ah_max_cycle = 30
+augmented hessian ah_conv_tol = 1e-12
+augmented hessian ah_linear dependence = 1e-14
+augmented hessian ah_level shift = 1e-08
+augmented hessian ah_start_tol = 2.5
+augmented hessian ah_start_cycle = 3
+augmented hessian ah_grad_trust_region = 3
+kf_trust_region = 3
+kf_interval = 4
+ci_response_space = 4
+ci_grad_trust_region = 3
+with_dep4 0
+natorb = False
+canonicalization = True
+sorting_mo_energy = False
+ao2mo_level = 2
+chkfile = FeL2OH_rohf.chk
+max_memory 223069 MB (current use 94212 MB)
+internal_rotation = False
+******** <class 'pyscf.mcscf.addons.StateAverageMixSpinPenaltyFCISolver'> ********
+max. cycles = 100
+conv_tol = 1e-10
+davidson only = True
+linear dependence = 1e-14
+level shift = 0.001
+max iter space = 12
+max_memory 223069 MB
+nroots = 3
+pspace_size = 400
+spin = 1
+State-average over 3 states with weights [0.33333333 0.33333333 0.33333333]
+CASCI E = -1796.52396981924  S^2 = 4.4166667
+Set conv_tol_grad to 0.000316228
+macro iter   1 (  6 JK    1 micro), CASSCF E = -1796.52396982912  dE = -9.88188731e-09  S^2 = 4.4166667
+               |grad[o]|=5.28e-05  |ddm|=4.09e-05  |maxRot[o]|=0.000414
+1-step CASSCF converged in   1 macro (  6 JK   1 micro) steps
+CASSCF canonicalization
+Density matrix diagonal elements [1.3779121  1.63964033 1.90809604 1.98787741 1.00220016 0.7117243
+ 0.37254966]
+CASSCF energy = -1796.52396982912
+CASCI E = -1796.52396982912  E(CI) = -22.2317271181680  S^2 = 4.4166667
+CASCI state-averaged energy = -1796.52396982912
+CASCI energy for each state
+  State 0 weight 0.333333  E = -1796.46276964502 S^2 = 0.7500000
+  State 1 weight 0.333333  E = -1796.51075063548 S^2 = 3.7500000
+  State 2 weight 0.333333  E = -1796.59838920686 S^2 = 8.7500000
+CASSCF excitation energy
+[3.69030321 2.38470687 0.        ]
+CASSCF time 737.4997935295105
+
+******** <class 'embed_sim.ssdmet.SSDMET'> ********
+DMET from CASSCF
+shape dm1a (3, 7, 7)
+shape dm1b (3, 7, 7)
+number of impurity orbitals 68
+number of bath orbitals 57
+number of frozen occupied orbitals 0
+number of frozen virtual orbitals 427
+energy from frozen occupied orbitals 1001.411615914116
+DMET time  87.47384810447693
+
+******** AVAS flags ********
+aolabels = ['Fe 3d']
+ncore = 0
+nunocc = 427
+minao = minao
+threshold = 0.1
+with_iao = False
+openshell_option = 3
+canonicalize = False
+
+** AVAS **
+  Total number of HF MOs  is equal to    552
+  Number of occupied HF MOs is equal to  57
+reference AO indices for minao ['Fe 3d']:
+ [10 11 12 13 14]
+Option 3: threshold 0.1, num open shell 7
+Active from occupied = 0 , eig [1. 1. 1. 1. 1. 1. 1.]
+Inactive from occupied = 50
+Active from unoccupied = 0 , eig []
+Inactive from unoccupied = 68
+Dimensions of active 7
+# of alpha electrons 5
+# of beta electrons 4
+Attempting SA-CASSCF with
+fix_spin parameter 0.5 on spin multiplicity 2
+1 states with spin multiplicity 2
+fix_spin parameter 0.5 on spin multiplicity 4
+1 states with spin multiplicity 4
+fix_spin parameter 0.5 on spin multiplicity 6
+1 states with spin multiplicity 6
+
+******** <class 'pyscf.mcscf.addons.StateAverageCASSCF'> ********
+CAS (5e+4e, 7o), ncore = 50, nvir = 68
+max_cycle_macro = 50
+max_cycle_micro = 4
+conv_tol = 1e-07
+conv_tol_grad = None
+orbital rotation max_stepsize = 0.02
+orbital rotation threshold for CI restart = 0.01
+augmented hessian ah_max_cycle = 30
+augmented hessian ah_conv_tol = 1e-12
+augmented hessian ah_linear dependence = 1e-14
+augmented hessian ah_level shift = 1e-08
+augmented hessian ah_start_tol = 2.5
+augmented hessian ah_start_cycle = 3
+augmented hessian ah_grad_trust_region = 3
+kf_trust_region = 3
+kf_interval = 4
+ci_response_space = 4
+ci_grad_trust_region = 3
+with_dep4 0
+natorb = False
+canonicalization = True
+sorting_mo_energy = False
+ao2mo_level = 2
+chkfile = /lustre/home/1500017803/mytmp/tmpbxlakvwe
+max_memory 223069 MB (current use 95140 MB)
+internal_rotation = False
+******** <class 'pyscf.mcscf.addons.StateAverageMixSpinPenaltyFCISolver'> ********
+max. cycles = 100
+conv_tol = 1e-10
+davidson only = True
+linear dependence = 1e-14
+level shift = 0.001
+max iter space = 12
+max_memory 223069 MB
+nroots = 3
+pspace_size = 400
+spin = 1
+State-average over 3 states with weights [0.33333333 0.33333333 0.33333333]
+CASCI E = -2797.90786110615  S^2 = 4.4175710
+Set conv_tol_grad to 0.000316228
+macro iter   1 ( 20 JK    4 micro), CASSCF E = -2797.93295744092  dE = -2.50963348e-02  S^2 = 4.4166762
+               |grad[o]|=0.107  |ddm|=0.544  |maxRot[o]|=0.201
+/lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf/gto/mole.py:1280: UserWarning: Function mol.dumps drops attribute _nelectron because it is not JSON-serializable
+  warnings.warn(msg)
+macro iter   2 ( 17 JK    4 micro), CASSCF E = -2797.93442659249  dE = -1.46915156e-03  S^2 = 4.4166667
+               |grad[o]|=0.0452  |ddm|=0.394  |maxRot[o]|=0.0699
+macro iter   3 ( 21 JK    4 micro), CASSCF E = -2797.93518935553  dE = -7.62763042e-04  S^2 = 4.4166667
+               |grad[o]|=0.0818  |ddm|=0.0102  |maxRot[o]|=0.0147
+macro iter   4 ( 21 JK    4 micro), CASSCF E = -2797.93513269138  dE =  5.66641452e-05  S^2 = 4.4166667
+               |grad[o]|=0.0163  |ddm|=0.00484  |maxRot[o]|=0.0203
+macro iter   5 ( 10 JK    2 micro), CASSCF E = -2797.93530181023  dE = -1.69118845e-04  S^2 = 4.4166667
+               |grad[o]|=0.00586  |ddm|=0.00154  |maxRot[o]|=0.0338
+macro iter   6 ( 21 JK    4 micro), CASSCF E = -2797.93529819202  dE =  3.61821049e-06  S^2 = 4.4166667
+               |grad[o]|=0.011  |ddm|=0.00227  |maxRot[o]|=0.0829
+macro iter   7 ( 22 JK    4 micro), CASSCF E = -2797.93547530381  dE = -1.77111787e-04  S^2 = 4.4166667
+               |grad[o]|=0.00657  |ddm|=0.00104  |maxRot[o]|=0.0348
+macro iter   8 ( 21 JK    4 micro), CASSCF E = -2797.93551300085  dE = -3.76970411e-05  S^2 = 4.4166667
+               |grad[o]|=0.00435  |ddm|=0.00484  |maxRot[o]|=0.012
+macro iter   9 ( 14 JK    3 micro), CASSCF E = -2797.93538751569  dE =  1.25485158e-04  S^2 = 4.4166667
+               |grad[o]|=0.003  |ddm|=0.00143  |maxRot[o]|=0.029
+macro iter  10 ( 21 JK    4 micro), CASSCF E = -2797.93542715764  dE = -3.96419468e-05  S^2 = 4.4166667
+               |grad[o]|=0.00422  |ddm|=0.00112  |maxRot[o]|=0.00913
+macro iter  11 ( 21 JK    4 micro), CASSCF E = -2797.93540514255  dE =  2.20150832e-05  S^2 = 4.4166667
+               |grad[o]|=0.00243  |ddm|=0.00291  |maxRot[o]|=0.00824
+macro iter  12 ( 21 JK    4 micro), CASSCF E = -2797.93549673452  dE = -9.15919672e-05  S^2 = 4.4166667
+               |grad[o]|=0.00354  |ddm|=0.00101  |maxRot[o]|=0.0171
+macro iter  13 (  7 JK    2 micro), CASSCF E = -2797.93557187855  dE = -7.51440307e-05  S^2 = 4.4166667
+               |grad[o]|=0.00159  |ddm|=0.00314  |maxRot[o]|=0.0252
+macro iter  14 ( 17 JK    4 micro), CASSCF E = -2797.93519802549  dE =  3.73853056e-04  S^2 = 4.4166667
+               |grad[o]|=0.00124  |ddm|=0.0112  |maxRot[o]|=0.0694
+macro iter  15 ( 21 JK    4 micro), CASSCF E = -2797.93529237614  dE = -9.43506457e-05  S^2 = 4.4166667
+               |grad[o]|=0.00564  |ddm|=0.00168  |maxRot[o]|=0.0162
+macro iter  16 (  7 JK    2 micro), CASSCF E = -2797.93547456400  dE = -1.82187859e-04  S^2 = 4.4166667
+               |grad[o]|=0.0027  |ddm|=0.00362  |maxRot[o]|=0.029
+macro iter  17 (  7 JK    2 micro), CASSCF E = -2797.93557873030  dE = -1.04166299e-04  S^2 = 4.4166667
+               |grad[o]|=0.00264  |ddm|=0.00522  |maxRot[o]|=0.0418
+macro iter  18 (  5 JK    1 micro), CASSCF E = -2797.93558271178  dE = -3.98147995e-06  S^2 = 4.4166667
+               |grad[o]|=0.00168  |ddm|=0.00155  |maxRot[o]|=0.0123
+macro iter  19 ( 27 JK    4 micro), CASSCF E = -2797.93558495119  dE = -2.23941333e-06  S^2 = 4.4166667
+               |grad[o]|=0.00286  |ddm|=0.00075  |maxRot[o]|=0.0112
+macro iter  20 ( 24 JK    4 micro), CASSCF E = -2797.93558566780  dE = -7.16610884e-07  S^2 = 4.4166667
+               |grad[o]|=0.00226  |ddm|=0.000148  |maxRot[o]|=0.00225
+macro iter  21 ( 27 JK    3 micro), CASSCF E = -2797.93558573832  dE = -7.05158527e-08  S^2 = 4.4166667
+               |grad[o]|=0.000387  |ddm|=5.99e-05  |maxRot[o]|=0.000776
+macro iter  22 ( 10 JK    1 micro), CASSCF E = -2797.93558574265  dE = -4.33010428e-09  S^2 = 4.4166667
+               |grad[o]|=0.000112  |ddm|=1.4e-05  |maxRot[o]|=0.000189
+1-step CASSCF converged in  22 macro (382 JK  72 micro) steps
+CASSCF canonicalization
+Density matrix diagonal elements [1.99280115 1.98868275 1.62810653 1.30878168 1.00233242 0.70768256
+ 0.37161292]
+CASSCF energy = -2797.93558574265
+CASCI E = -2797.93558574265  E(CI) = -22.2318681876486  S^2 = 4.4166667
+CASCI state-averaged energy = -2797.93558574265
+CASCI energy for each state
+  State 0 weight 0.333333  E = -2797.87438513903 S^2 = 0.7500000
+  State 1 weight 0.333333  E = -2797.92236656542 S^2 = 3.7500000
+  State 2 weight 0.333333  E = -2798.01000552349 S^2 = 8.7500000
+CASSCF excitation_ene
+[3.6903256 2.3847174 0.       ]
+DMET-CAS time 84.6249508857727
+Attempting SA-CASSCF with
+fix_spin parameter 0.5 on spin multiplicity 2
+1 states with spin multiplicity 2
+fix_spin parameter 0.5 on spin multiplicity 4
+1 states with spin multiplicity 4
+fix_spin parameter 0.5 on spin multiplicity 6
+1 states with spin multiplicity 6
+shape dm1a (3, 7, 7)
+shape dm1b (3, 7, 7)
+Traceback (most recent call last):
+  File "/lustre/home/1500017803/new_dmet/spin-state/FeL2OH/analyze_mocoeff/9e7o-SA111/LO-DMET/CAS/CAS-DMET.py", line 49, in <module>
+    ae_cas.analyze()
+  File "/lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf/mcscf/casci.py", line 119, in analyze
+    ovlp_ao = casscf._scf.get_ovlp()
+              ^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StateAverageCASSCF' object has no attribute 'get_ovlp'
+Script execution time (seconds): 966

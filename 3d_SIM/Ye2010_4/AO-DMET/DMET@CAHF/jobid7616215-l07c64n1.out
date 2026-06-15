@@ -1,0 +1,709 @@
+#INFO: **** input file is /lustre/home/1500017803/new_dmet/3d_SIM_redo/Ye2010_4/DMET/CAHF-AO-DMET-M/cahf_dmet.py ****
+import numpy as np
+from pyscf import gto, scf
+from embed_sim import cahf, rdiis, ssdmet, sacasscf_mixer, siso, myavas, aodmet
+import time
+
+title = 'Ye2010_4'
+mol = gto.M(atom='Ye2010_4.xyz',
+        basis={'default':'def2tzvp','C':'6-31G*','H':'6-31G*'}, symmetry=0 ,spin = 2,charge = 0,verbose= 4)
+
+mf = cahf.CAHF(mol, ncas=5, nelecas=2, spin=0).x2c()
+mf.diis = rdiis.RDIIS(rdiis_prop='dS', imp_idx=mol.search_ao_label(['V.*d']), power=0.2)
+
+cahf_start = time.time()
+mf.chkfile = title+'_cahf.chk'
+mf.init_guess = 'chk'
+mf.max_cycle=1000
+mf.level_shift = 5.0
+mf.kernel()
+cahf_end = time.time()
+print('CAHF time', cahf_end - cahf_start)
+
+dmet_start = time.time()
+cahf_dmet = aodmet.AODMET(mf, title='CAHF', imp_idx=['V *'])
+cahf_dmet.build()
+dmet_end = time.time()
+print('DMET time', dmet_end - dmet_start)
+
+dmet_cas_start = time.time()
+ncas, nelec, mo = cahf_dmet.avas(['V 3d'], minao='def2tzvp', threshold=0.5, openshell_option = 3)
+es_cas = sacasscf_mixer.sacasscf_mixer(cahf_dmet.es_mf, ncas, nelec)
+es_cas.kernel(mo)
+excitation_ene = es_cas.e_states - np.min(es_cas.e_states)
+np.savetxt('DMET_CASSCF_total_ene', np.array(es_cas.e_states))
+print('DMET-CASSCF excitation energy', excitation_ene)
+dmet_cas_end = time.time()
+print('DMET-CAS time', dmet_cas_end - dmet_cas_start)
+
+dmet_nevpt2_start = time.time()
+e_corr = sacasscf_mixer.sacasscf_nevpt2(es_cas)
+es_cas.fcisolver.e_states = es_cas.fcisolver.e_states + e_corr
+excitation_ene = es_cas.e_states - np.min(es_cas.e_states)
+np.savetxt('DMET_NEVPT2_total_ene', np.array(es_cas.e_states))
+print('DMET-NEVPT2 excitation energy', excitation_ene)
+dmet_nevpt2_end = time.time()
+print('DMET-NEVPT2 time', dmet_nevpt2_end - dmet_nevpt2_start)
+
+siso_start = time.time()
+total_cas = cahf_dmet.total_cas(es_cas)
+mysiso = siso.SISO(title, total_cas)
+mysiso.kernel()
+siso_end = time.time()
+print('SISO time', siso_end - siso_start)#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='l07c64n1', release='4.18.0-425.3.1.el8.x86_64', version='#1 SMP Wed Nov 9 20:13:27 UTC 2022', machine='x86_64')  Threads 64
+Python 3.11.7 (main, Dec 15 2023, 18:12:31) [GCC 11.2.0]
+numpy 1.26.3  scipy 1.12.0
+Date: Wed Jan  7 14:11:52 2026
+PySCF version 2.4.0
+PySCF path  /lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf
+
+[ENV] PYSCF_TMPDIR /lustre/home/1500017803/mytmp
+[CONFIG] conf_file /lustre/home/1500017803/.pyscf_conf.py
+[INPUT] verbose = 4
+[INPUT] num. atoms = 56
+[INPUT] num. electrons = 274
+[INPUT] charge = 0
+[INPUT] spin (= nelec alpha-beta = 2S) = 2
+[INPUT] symmetry 0 subgroup None
+[INPUT] Mole.unit = angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 C      6.053270000000   5.416330000000   8.747280000000 AA   11.439022458046  10.235380300265  16.529963534885 Bohr   0.0
+[INPUT]  2 H      5.660660000000   6.147980000000   9.167590000000 AA   10.697097084280  11.617998419304  17.324234322301 Bohr   0.0
+[INPUT]  3 C      7.188520000000   5.463670000000   8.019930000000 AA   13.584334040958  10.324839935002  15.155471238183 Bohr   0.0
+[INPUT]  4 H      7.704240000000   6.210380000000   7.813870000000 AA   14.558903597919  11.735917329476  14.766074272955 Bohr   0.0
+[INPUT]  5 C      6.411570000000   3.408610000000   8.107270000000 AA   12.116111328478   6.441339365454  15.320519917903 Bohr   0.0
+[INPUT]  6 H      6.366790000000   2.494050000000   7.948970000000 AA   12.031489392620   4.713071440971  15.021376272384 Bohr   0.0
+[INPUT]  7 C      8.536470000000   3.772280000000   6.881830000000 AA   16.131590370566   7.128576065174  13.004773935816 Bohr   0.0
+[INPUT]  8 H      8.749740000000   4.415700000000   6.202240000000 AA   16.534612261152   8.344463648242  11.720534958822 Bohr   0.0
+[INPUT]  9 H      8.307290000000   2.937340000000   6.468350000000 AA   15.698502937338   5.550768134730  12.223409977830 Bohr   0.0
+[INPUT] 10 H      9.296460000000   3.649620000000   7.454970000000 AA   17.567763327974   6.896782258735  14.087851566849 Bohr   0.0
+[INPUT] 11 C      3.366080000000   2.293920000000  12.878020000000 AA    6.360969313376   4.334880551662  24.335930826671 Bohr   0.0
+[INPUT] 12 C      3.670150000000   1.818350000000  14.144390000000 AA    6.935578336072   3.436183498603  26.729023299037 Bohr   0.0
+[INPUT] 13 H      4.561400000000   1.732280000000  14.398210000000 AA    8.619796744591   3.273534771062  27.208673583974 Bohr   0.0
+[INPUT] 14 C      2.683820000000   1.469750000000  15.030040000000 AA    5.071684767630   2.777424971579  28.402659241258 Bohr   0.0
+[INPUT] 15 H      2.921530000000   1.170630000000  15.877470000000 AA    5.520891564701   2.212170093200  30.004069850998 Bohr   0.0
+[INPUT] 16 C      1.356810000000   1.553670000000  14.698430000000 AA    2.563999303071   2.936010787953  27.776007161091 Bohr   0.0
+[INPUT] 17 C      1.041090000000   2.020630000000  13.425230000000 AA    1.967374971023   3.818437299080  25.370007859295 Bohr   0.0
+[INPUT] 18 H      0.146610000000   2.089490000000  13.179600000000 AA    0.277052747122   3.948563840017  24.905834431318 Bohr   0.0
+[INPUT] 19 C      2.017220000000   2.387960000000  12.510930000000 AA    3.811993332995   4.512590396416  23.642231263605 Bohr   0.0
+[INPUT] 20 C      0.260750000000   1.181390000000  15.679600000000 AA    0.492746086980   2.232503546300  29.630149742730 Bohr   0.0
+[INPUT] 21 H     -0.209140000000   1.975440000000  15.949800000000 AA   -0.395217321692   3.733040575511  30.140753741588 Bohr   0.0
+[INPUT] 22 H      0.649410000000   0.761770000000  16.450620000000 AA    1.227207042554   1.439536669910  31.087166379292 Bohr   0.0
+[INPUT] 23 H     -0.352740000000   0.574560000000  15.259290000000 AA   -0.666581993179   1.085761042130  28.835878955314 Bohr   0.0
+[INPUT] 24 C      1.529800000000   1.258860000000   8.820970000000 AA    2.890903025360   2.378900629170  16.669217453005 Bohr   0.0
+[INPUT] 25 C      0.818100000000   1.785430000000   9.911310000000 AA    1.545984942507   3.373973714582  18.729661435663 Bohr   0.0
+[INPUT] 26 C     -0.452490000000   1.265320000000  10.215620000000 AA   -0.855082174104   2.391108259935  19.304723992629 Bohr   0.0
+[INPUT] 27 H     -0.926710000000   1.618230000000  10.933420000000 AA   -1.751228096896   3.058011506555  20.661169404842 Bohr   0.0
+[INPUT] 28 C     -1.014870000000   0.238860000000   9.471900000000 AA   -1.917826352037   0.451379982114  17.899296879268 Bohr   0.0
+[INPUT] 29 C     -0.290130000000  -0.266840000000   8.408850000000 AA   -0.548266240520  -0.504254519079  15.890423522549 Bohr   0.0
+[INPUT] 30 H     -0.655130000000  -0.953290000000   7.901210000000 AA   -1.238016275986  -1.801457017287  14.931122952675 Bohr   0.0
+[INPUT] 31 C      0.966560000000   0.225950000000   8.077250000000 AA    1.826533682960   0.426983617845  15.263790339643 Bohr   0.0
+[INPUT] 32 H      1.431570000000  -0.137720000000   7.358090000000 AA    2.705275228144  -0.260253081875  13.904774899901 Bohr   0.0
+[INPUT] 33 C     -2.368330000000  -0.318480000000   9.833530000000 AA   -4.475495072591  -0.601839976151  18.582678537694 Bohr   0.0
+[INPUT] 34 H     -2.798390000000   0.266840000000  10.461260000000 AA   -5.288190689722   0.504254519079  19.768916317867 Bohr   0.0
+[INPUT] 35 H     -2.261280000000  -1.187850000000  10.227900000000 AA   -4.273199890956  -2.244711177065  19.327929829439 Bohr   0.0
+[INPUT] 36 H     -2.906410000000  -0.389490000000   9.042040000000 AA   -5.492318905697  -0.736029428257  17.086979207362 Bohr   0.0
+[INPUT] 37 C      1.358660000000   5.715450000000  10.530850000000 AA    2.567495296402  10.800635178645  19.900422358876 Bohr   0.0
+[INPUT] 38 C      0.723210000000   4.567190000000  11.035760000000 AA    1.366668830547   8.630738258852  20.854563976430 Bohr   0.0
+[INPUT] 39 C     -0.491910000000   4.695450000000  11.668950000000 AA   -0.929575177935   8.873114531589  22.051119661243 Bohr   0.0
+[INPUT] 40 H     -0.910280000000   3.929370000000  11.991010000000 AA   -1.720179896669   7.425433142082  22.659724856921 Bohr   0.0
+[INPUT] 41 C     -1.119740000000   5.924180000000  11.843630000000 AA   -2.116001930720  11.195077712626  22.381217020683 Bohr   0.0
+[INPUT] 42 C     -0.450920000000   7.028100000000  11.353720000000 AA   -0.852115304089  13.281184176056  21.455421294997 Bohr   0.0
+[INPUT] 43 H     -0.829910000000   7.869500000000  11.476540000000 AA   -1.568302608038  14.871199737265  21.687517457616 Bohr   0.0
+[INPUT] 44 C      0.736500000000   6.937730000000  10.702800000000 AA    1.391783290742  13.110409626179  20.225360765995 Bohr   0.0
+[INPUT] 45 H      1.136720000000   7.708110000000  10.367100000000 AA    2.148089480316  14.566216838021  19.590979705978 Bohr   0.0
+[INPUT] 46 C     -2.437710000000   6.051140000000  12.516390000000 AA   -4.606604271113  11.434997341401  23.652549168245 Bohr   0.0
+[INPUT] 47 H     -2.456610000000   6.860260000000  13.033580000000 AA   -4.642320094868  12.964012543309  24.629896622609 Bohr   0.0
+[INPUT] 48 H     -2.575530000000   5.297980000000  13.094990000000 AA   -4.867046325601  10.011731213423  24.745944703918 Bohr   0.0
+[INPUT] 49 H     -3.133370000000   6.079120000000  11.855910000000 AA   -5.921211146928  11.487871878366  22.404422857492 Bohr   0.0
+[INPUT] 50 N      5.553450000000   4.114430000000   8.778670000000 AA   10.494499546466   7.775145858694  16.589282037936 Bohr   0.0
+[INPUT] 51 N      7.391810000000   4.258610000000   7.678770000000 AA   13.968496464821   8.047606571334  14.510772273526 Bohr   0.0
+[INPUT] 52 P      1.707850000000   3.047310000000  10.855630000000 AA    3.227368761838   5.758581316648  20.514167609612 Bohr   0.0
+[INPUT] 53 S      4.672240000000   2.757870000000  11.768570000000 AA    8.829253988238   5.211618987154  22.239374177773 Bohr   0.0
+[INPUT] 54 S      3.111490000000   1.890440000000   8.326160000000 AA    5.879863939323   3.572413854923  15.734162069309 Bohr   0.0
+[INPUT] 55 S      2.920080000000   5.666380000000   9.696930000000 AA    5.518151461820  10.707906317713  18.324541949079 Bohr   0.0
+[INPUT] 56 V      3.779650000000   3.533200000000   9.797910000000 AA    7.142503346712   6.676780343313  18.515366493137 Bohr   0.0
+
+nuclear repulsion = 4546.30252938767
+number of shells = 287
+number of NR pGTOs = 1207
+number of NR cGTOs = 653
+basis = {'default': 'def2tzvp', 'C': '6-31G*', 'H': '6-31G*'}
+ecp = {}
+CPU time:         7.45
+/lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf/dft/libxc.py:771: UserWarning: Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, corresponding to the original definition by Stephens et al. (issue 1480) and the same as the B3LYP functional in Gaussian. To restore the VWN5 definition, you can put the setting "B3LYP_WITH_VWN5 = True" in pyscf_conf.py
+  warnings.warn('Since PySCF-2.3, B3LYP (and B3P86) are changed to the VWN-RPA variant, '
+
+
+******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eCAHF'> ********
+method = sfX2C1eCAHF
+initial guess = chk
+damping factor = 0
+level_shift factor = 5.0
+DIIS = <embed_sim.rdiis.RDIIS object at 0x15314a402410>
+diis_start_cycle = 1
+diis_space = 8
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 1000
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = Ye2010_4_cahf.chk
+max_memory 221194 MB (current use 110 MB)
+num. doubly occ = 136  num. singly occ = 2
+
+
+******** <class 'pyscf.x2c.sfx2c1e.SpinFreeX2CHelper'> ********
+approx = 1e
+xuncontract = 1
+<class 'pyscf.x2c.sfx2c1e.sfX2C1eCAHF'> does not have attributes  beta frac spin exchange_b ncas alpha coulomb_a nelecas
+Set gradient conv threshold to 3.16228e-05
+init E= -3553.970487123
+  HOMO = 2.63967686252411  LUMO = 5.11299320825686
+cycle= 1 E= -3553.97048712302  delta_E= -2.82e-11  |g|= 1.01e-05  |ddm|= 6.16e-06
+converged SCF energy = -3553.97048712302
+CAHF time 23.056159496307373
+
+******** <class 'embed_sim.aodmet.AODMET'> ********
+number of impurity orbitals 45
+number of bath orbitals 94
+number of frozen occupied orbitals 47
+number of frozen virtual orbitals 467
+energy from frozen occupied orbitals 1186.140491974138
+DMET time 158.99727272987366
+
+******** AVAS flags ********
+aolabels = ['V 3d']
+ncore = 47
+nunocc = 467
+minao = def2tzvp
+threshold = 0.5
+with_iao = False
+openshell_option = 3
+canonicalize = False
+
+** AVAS **
+  Total number of HF MOs  is equal to    653
+  Number of occupied HF MOs is equal to  141
+reference AO indices for def2tzvp ['V 3d']:
+ [1147 1148 1149 1150 1151]
+Option 3: threshold 0.5, num open shell 5
+Active from occupied = 0 , eig [1. 1. 1. 1. 1.]
+Inactive from occupied = 89
+Active from unoccupied = 0 , eig []
+Inactive from unoccupied = 45
+Dimensions of active 5
+# of alpha electrons 2
+# of beta electrons 0
+statelis is None
+generate statelis [15  0 10]
+Attempting SA-CASSCF with
+fix_spin parameter 0.5 on spin multiplicity 1
+15 states with spin multiplicity 1
+fix_spin parameter 0.5 on spin multiplicity 3
+10 states with spin multiplicity 3
+
+******** <class 'pyscf.mcscf.addons.StateAverageCASSCF'> ********
+CAS (2e+0e, 5o), ncore = 89, nvir = 45
+max_cycle_macro = 50
+max_cycle_micro = 4
+conv_tol = 1e-07
+conv_tol_grad = None
+orbital rotation max_stepsize = 0.02
+orbital rotation threshold for CI restart = 0.01
+augmented hessian ah_max_cycle = 30
+augmented hessian ah_conv_tol = 1e-12
+augmented hessian ah_linear dependence = 1e-14
+augmented hessian ah_level shift = 1e-08
+augmented hessian ah_start_tol = 2.5
+augmented hessian ah_start_cycle = 3
+augmented hessian ah_grad_trust_region = 3
+kf_trust_region = 3
+kf_interval = 4
+ci_response_space = 4
+ci_grad_trust_region = 3
+with_dep4 0
+natorb = False
+canonicalization = True
+sorting_mo_energy = False
+ao2mo_level = 2
+chkfile = /lustre/home/1500017803/mytmp/tmpijhj4lrt
+max_memory 221194 MB (current use 185074 MB)
+internal_rotation = False
+******** <class 'pyscf.mcscf.addons.StateAverageMixSpinPenaltyFCISolver'> ********
+max. cycles = 100
+conv_tol = 1e-10
+davidson only = True
+linear dependence = 1e-14
+level shift = 0.001
+max iter space = 12
+max_memory 221194 MB
+nroots = 25
+pspace_size = 400
+spin = 0
+State-average over 25 states with weights [0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04
+ 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04]
+CASCI E = -4740.11097909717  S^2 = 0.8000000
+Set conv_tol_grad to 0.000316228
+macro iter   1 (  1 JK    1 micro), CASSCF E = -4740.11097909717  dE =  0.00000000e+00  S^2 = 0.8000000
+               |grad[o]|=4.16e-06  |ddm|=2.03e-15  |maxRot[o]|=    0
+/lustre/home/1500017803/.conda/envs/pyscf/lib/python3.11/site-packages/pyscf/gto/mole.py:1280: UserWarning: Function mol.dumps drops attribute _nelectron because it is not JSON-serializable
+  warnings.warn(msg)
+1-step CASSCF converged in   1 macro (  1 JK   1 micro) steps
+CASSCF canonicalization
+Density matrix diagonal elements [0.4 0.4 0.4 0.4 0.4]
+CASSCF energy = -4740.11097909717
+CASCI E = -4740.11097909717  E(CI) = -1.42284100897996  S^2 = 0.8000000
+CASCI state-averaged energy = -4740.11097909717
+CASCI energy for each state
+  State 0 weight 0.04  E = -4740.17087657169 S^2 = 0.0000000
+  State 1 weight 0.04  E = -4740.17062321967 S^2 = 0.0000000
+  State 2 weight 0.04  E = -4740.14107961564 S^2 = 0.0000000
+  State 3 weight 0.04  E = -4740.13820555523 S^2 = 0.0000000
+  State 4 weight 0.04  E = -4740.13733204275 S^2 = 0.0000000
+  State 5 weight 0.04  E = -4740.11823649154 S^2 = 0.0000000
+  State 6 weight 0.04  E = -4740.11780950098 S^2 = 0.0000000
+  State 7 weight 0.04  E = -4740.07709378307 S^2 = 0.0000000
+  State 8 weight 0.04  E = -4740.07694477681 S^2 = 0.0000000
+  State 9 weight 0.04  E = -4740.07005039723 S^2 = 0.0000000
+  State 10 weight 0.04  E = -4740.06818071041 S^2 = 0.0000000
+  State 11 weight 0.04  E = -4740.04260933965 S^2 = 0.0000000
+  State 12 weight 0.04  E = -4740.03879987603 S^2 = 0.0000000
+  State 13 weight 0.04  E = -4740.0346786216 S^2 = 0.0000000
+  State 14 weight 0.04  E = -4739.93285692821 S^2 = 0.0000000
+  State 15 weight 0.04  E = -4740.22846428007 S^2 = 2.0000000
+  State 16 weight 0.04  E = -4740.19074303812 S^2 = 2.0000000
+  State 17 weight 0.04  E = -4740.18480200738 S^2 = 2.0000000
+  State 18 weight 0.04  E = -4740.17904013914 S^2 = 2.0000000
+  State 19 weight 0.04  E = -4740.17579242435 S^2 = 2.0000000
+  State 20 weight 0.04  E = -4740.10639522344 S^2 = 2.0000000
+  State 21 weight 0.04  E = -4740.10272480845 S^2 = 2.0000000
+  State 22 weight 0.04  E = -4740.09986016868 S^2 = 2.0000000
+  State 23 weight 0.04  E = -4740.08774765728 S^2 = 2.0000000
+  State 24 weight 0.04  E = -4740.08353025179 S^2 = 2.0000000
+DMET-CASSCF excitation energy [0.05758771 0.05784106 0.08738466 0.09025872 0.09113224 0.11022779
+ 0.11065478 0.1513705  0.1515195  0.15841388 0.16028357 0.18585494
+ 0.1896644  0.19378566 0.29560735 0.         0.03772124 0.04366227
+ 0.04942414 0.05267186 0.12206906 0.12573947 0.12860411 0.14071662
+ 0.14493403]
+DMET-CAS time 5.271970748901367
+sacasscf_nevpt2_casci_ver
+CASCI
+
+******** CASCI flags ********
+CAS (1e+1e, 5o), ncore = 89, nvir = 45
+natorb = False
+canonicalization = True
+sorting_mo_energy = False
+max_memory 221194 (MB)
+******** <class 'pyscf.fci.addons.SpinPenaltyFCISolver'> ********
+max. cycles = 200
+conv_tol = 1e-08
+davidson only = True
+linear dependence = 1e-12
+level shift = 0.001
+max iter space = 125
+max_memory 221194 MB
+nroots = 15
+pspace_size = 400
+spin = 0
+
+WARN: Mulitple states found in CASCI solver. First state is used to compute the Fock matrix and natural orbitals in active space.
+
+Density matrix diagonal elements [0.03068876 0.92648043 0.8500942  0.01401342 0.17872319]
+CASCI converged
+CASCI state   0  E = -4740.17087657169  E(CI) = -1.48273848350527  S^2 = 0.0000000
+CASCI state   1  E = -4740.17062321967  E(CI) = -1.48248513147792  S^2 = 0.0000000
+CASCI state   2  E = -4740.14107961564  E(CI) = -1.45294152745373  S^2 = 0.0000000
+CASCI state   3  E = -4740.13820555522  E(CI) = -1.45006746703712  S^2 = 0.0000000
+CASCI state   4  E = -4740.13733204275  E(CI) = -1.44919395455872  S^2 = 0.0000000
+CASCI state   5  E = -4740.11823649154  E(CI) = -1.43009840335526  S^2 = 0.0000000
+CASCI state   6  E = -4740.11780950098  E(CI) = -1.42967141279132  S^2 = 0.0000000
+CASCI state   7  E = -4740.07709378307  E(CI) = -1.38895569488341  S^2 = 0.0000000
+CASCI state   8  E = -4740.07694477681  E(CI) = -1.38880668861930  S^2 = 0.0000000
+CASCI state   9  E = -4740.07005039722  E(CI) = -1.38191230903612  S^2 = 0.0000000
+CASCI state  10  E = -4740.06818071041  E(CI) = -1.38004262221784  S^2 = 0.0000000
+CASCI state  11  E = -4740.04260933965  E(CI) = -1.35447125146129  S^2 = 0.0000000
+CASCI state  12  E = -4740.03879987603  E(CI) = -1.35066178784291  S^2 = 0.0000000
+CASCI state  13  E = -4740.03467862159  E(CI) = -1.34654053340546  S^2 = 0.0000000
+CASCI state  14  E = -4739.93285692821  E(CI) = -1.24471884002196  S^2 = 0.0000000
+spin 0 iroot 0
+Sr    (-1)',   E = -0.00019728063002
+Si    (+1)',   E = -0.00461931791995
+Sijrs (0)  ,   E = -0.19857092029945
+Sijr  (+1) ,   E = -0.12451761754316
+Srsi  (-1) ,   E = -0.05312360527107
+Srs   (-2) ,   E = -0.00721339394773
+Sij   (+2) ,   E = -0.06865777575936
+Sir   (0)' ,   E = -0.06852778741895
+Nevpt2 Energy = -0.525427698789680
+spin 0 iroot 1
+Sr    (-1)',   E = -0.00019122847095
+Si    (+1)',   E = -0.00462328092267
+Sijrs (0)  ,   E = -0.19857190669400
+Sijr  (+1) ,   E = -0.12456113772894
+Srsi  (-1) ,   E = -0.05314468831022
+Srs   (-2) ,   E = -0.00730571583879
+Sij   (+2) ,   E = -0.06865443508577
+Sir   (0)' ,   E = -0.06860110085716
+Nevpt2 Energy = -0.525653493908492
+spin 0 iroot 2
+Sr    (-1)',   E = -0.00044014818895
+Si    (+1)',   E = -0.00453412976915
+Sijrs (0)  ,   E = -0.19850849396076
+Sijr  (+1) ,   E = -0.12191444242190
+Srsi  (-1) ,   E = -0.05245422113793
+Srs   (-2) ,   E = -0.00782860104368
+Sij   (+2) ,   E = -0.06783986119864
+Sir   (0)' ,   E = -0.06513327314906
+Nevpt2 Energy = -0.518653170870075
+spin 0 iroot 3
+Sr    (-1)',   E = -0.00020950659478
+Si    (+1)',   E = -0.00417505416557
+Sijrs (0)  ,   E = -0.19847311594074
+Sijr  (+1) ,   E = -0.12002230090453
+Srsi  (-1) ,   E = -0.05179594431065
+Srs   (-2) ,   E = -0.00691076169081
+Sij   (+2) ,   E = -0.06637790994630
+Sir   (0)' ,   E = -0.06131134771787
+Nevpt2 Energy = -0.509275941271250
+spin 0 iroot 4
+Sr    (-1)',   E = -0.00020922531208
+Si    (+1)',   E = -0.00418279078753
+Sijrs (0)  ,   E = -0.19847551030915
+Sijr  (+1) ,   E = -0.12006694062417
+Srsi  (-1) ,   E = -0.05181910686645
+Srs   (-2) ,   E = -0.00685725432886
+Sij   (+2) ,   E = -0.06629159296942
+Sir   (0)' ,   E = -0.06167585493788
+Nevpt2 Energy = -0.509578276135527
+spin 0 iroot 5
+Sr    (-1)',   E = -0.00024988614933
+Si    (+1)',   E = -0.00384792034415
+Sijrs (0)  ,   E = -0.19848650093781
+Sijr  (+1) ,   E = -0.12008524568553
+Srsi  (-1) ,   E = -0.05209579612934
+Srs   (-2) ,   E = -0.00624555977508
+Sij   (+2) ,   E = -0.06327363668974
+Sir   (0)' ,   E = -0.06636682190667
+Nevpt2 Energy = -0.510651367617650
+spin 0 iroot 6
+Sr    (-1)',   E = -0.00024603954037
+Si    (+1)',   E = -0.00383354129043
+Sijrs (0)  ,   E = -0.19848493001359
+Sijr  (+1) ,   E = -0.11999343774494
+Srsi  (-1) ,   E = -0.05207232151527
+Srs   (-2) ,   E = -0.00620127441715
+Sij   (+2) ,   E = -0.06320919593416
+Sir   (0)' ,   E = -0.06624495824760
+Nevpt2 Energy = -0.510285698703508
+spin 0 iroot 7
+Sr    (-1)',   E = -0.00016782439795
+Si    (+1)',   E = -0.00449813487795
+Sijrs (0)  ,   E = -0.19841434839796
+Sijr  (+1) ,   E = -0.11529232405873
+Srsi  (-1) ,   E = -0.05092671287951
+Srs   (-2) ,   E = -0.00571151551105
+Sij   (+2) ,   E = -0.06037917956603
+Sir   (0)' ,   E = -0.06139539391156
+Nevpt2 Energy = -0.496785433600745
+spin 0 iroot 8
+Sr    (-1)',   E = -0.00015240621285
+Si    (+1)',   E = -0.00447601430397
+Sijrs (0)  ,   E = -0.19841376735257
+Sijr  (+1) ,   E = -0.11533821162899
+Srsi  (-1) ,   E = -0.05092810111282
+Srs   (-2) ,   E = -0.00571697060322
+Sij   (+2) ,   E = -0.06045427545578
+Sir   (0)' ,   E = -0.06134341370442
+Nevpt2 Energy = -0.496823160374613
+spin 0 iroot 9
+Sr    (-1)',   E = -0.00015137168047
+Si    (+1)',   E = -0.00410258974275
+Sijrs (0)  ,   E = -0.19841559570453
+Sijr  (+1) ,   E = -0.11633850531993
+Srsi  (-1) ,   E = -0.05099294122204
+Srs   (-2) ,   E = -0.00540328615170
+Sij   (+2) ,   E = -0.06132073397731
+Sir   (0)' ,   E = -0.06113915534832
+Nevpt2 Energy = -0.497864179147049
+spin 0 iroot 10
+Sr    (-1)',   E = -0.00015698390131
+Si    (+1)',   E = -0.00410575132250
+Sijrs (0)  ,   E = -0.19841678197585
+Sijr  (+1) ,   E = -0.11620207290650
+Srsi  (-1) ,   E = -0.05097293704084
+Srs   (-2) ,   E = -0.00540719304768
+Sij   (+2) ,   E = -0.06132329990320
+Sir   (0)' ,   E = -0.06107896247227
+Nevpt2 Energy = -0.497663982570149
+spin 0 iroot 11
+Sr    (-1)',   E = -0.00137638209210
+Si    (+1)',   E = -0.00443078676541
+Sijrs (0)  ,   E = -0.19838697788013
+Sijr  (+1) ,   E = -0.11500918108020
+Srsi  (-1) ,   E = -0.05106708756162
+Srs   (-2) ,   E = -0.01018502976695
+Sij   (+2) ,   E = -0.06840642081402
+Sir   (0)' ,   E = -0.05423085725134
+Nevpt2 Energy = -0.503092723211771
+spin 0 iroot 12
+Sr    (-1)',   E = -0.00019331245045
+Si    (+1)',   E = -0.00442483062652
+Sijrs (0)  ,   E = -0.19833757099573
+Sijr  (+1) ,   E = -0.11173199007246
+Srsi  (-1) ,   E = -0.04990515205531
+Srs   (-2) ,   E = -0.00542045319796
+Sij   (+2) ,   E = -0.06050768163222
+Sir   (0)' ,   E = -0.05495841151010
+Nevpt2 Energy = -0.485479402540754
+spin 0 iroot 13
+Sr    (-1)',   E = -0.00019441510634
+Si    (+1)',   E = -0.00448750326590
+Sijrs (0)  ,   E = -0.19833325629200
+Sijr  (+1) ,   E = -0.11141020140561
+Srsi  (-1) ,   E = -0.04993137160157
+Srs   (-2) ,   E = -0.00532680234007
+Sij   (+2) ,   E = -0.06031730205827
+Sir   (0)' ,   E = -0.05476391722836
+Nevpt2 Energy = -0.484764769298123
+spin 0 iroot 14
+Sr    (-1)',   E = -0.00342723114375
+Si    (+1)',   E = -0.00542899814767
+Sijrs (0)  ,   E = -0.19831210902163
+Sijr  (+1) ,   E = -0.11080379416125
+Srsi  (-1) ,   E = -0.05038062197942
+Srs   (-2) ,   E = -0.01299794076066
+Sij   (+2) ,   E = -0.07420704905120
+Sir   (0)' ,   E = -0.04406158209692
+Nevpt2 Energy = -0.499619326362497
+CASCI
+
+******** CASCI flags ********
+CAS (2e+0e, 5o), ncore = 89, nvir = 45
+natorb = False
+canonicalization = True
+sorting_mo_energy = False
+max_memory 221194 (MB)
+******** <class 'pyscf.fci.addons.SpinPenaltyFCISolver'> ********
+max. cycles = 200
+conv_tol = 1e-08
+davidson only = True
+linear dependence = 1e-12
+level shift = 0.001
+max iter space = 125
+max_memory 221194 MB
+nroots = 10
+pspace_size = 400
+spin = 2
+
+WARN: Mulitple states found in CASCI solver. First state is used to compute the Fock matrix and natural orbitals in active space.
+
+Density matrix diagonal elements [0.05406877 0.89314079 0.82181925 0.00931993 0.22165125]
+CASCI converged
+CASCI state   0  E = -4740.22846428007  E(CI) = -1.54032619188274  S^2 = 2.0000000
+CASCI state   1  E = -4740.19074303812  E(CI) = -1.50260494993290  S^2 = 2.0000000
+CASCI state   2  E = -4740.18480200738  E(CI) = -1.49666391919345  S^2 = 2.0000000
+CASCI state   3  E = -4740.17904013914  E(CI) = -1.49090205095399  S^2 = 2.0000000
+CASCI state   4  E = -4740.17579242435  E(CI) = -1.48765433616063  S^2 = 2.0000000
+CASCI state   5  E = -4740.10639522344  E(CI) = -1.41825713524759  S^2 = 2.0000000
+CASCI state   6  E = -4740.10272480845  E(CI) = -1.41458672026238  S^2 = 2.0000000
+CASCI state   7  E = -4740.09986016867  E(CI) = -1.41172208048647  S^2 = 2.0000000
+CASCI state   8  E = -4740.08774765728  E(CI) = -1.39960956909363  S^2 = 2.0000000
+CASCI state   9  E = -4740.08353025179  E(CI) = -1.39539216360026  S^2 = 2.0000000
+spin 2 iroot 0
+
+WARN: Active orbitals [4] (occs = [-3.32762939e-17]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00045655795403
+Si    (+1)',   E = -0.00186944018513
+Sijrs (0)  ,   E = -0.24280747284420
+Sijr  (+1) ,   E = -0.11596167500268
+Srsi  (-1) ,   E = -0.06699920036605
+Srs   (-2) ,   E = -0.00400916521006
+Sij   (+2) ,   E = -0.03673733495584
+Sir   (0)' ,   E = -0.04719374855059
+Nevpt2 Energy = -0.516034595068581
+spin 2 iroot 1
+
+WARN: Active orbitals [4] (occs = [9.99200722e-16]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00058562837211
+Si    (+1)',   E = -0.00171753885392
+Sijrs (0)  ,   E = -0.24269264666384
+Sijr  (+1) ,   E = -0.11163792768005
+Srsi  (-1) ,   E = -0.06460510401219
+Srs   (-2) ,   E = -0.00356280546007
+Sij   (+2) ,   E = -0.03259688451746
+Sir   (0)' ,   E = -0.04429121268336
+Nevpt2 Energy = -0.501689748243013
+spin 2 iroot 2
+
+WARN: Active orbitals [4] (occs = [1.33226763e-15]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00060874001284
+Si    (+1)',   E = -0.00170968180262
+Sijrs (0)  ,   E = -0.24243418996526
+Sijr  (+1) ,   E = -0.11100806754960
+Srsi  (-1) ,   E = -0.06436593674793
+Srs   (-2) ,   E = -0.00372610826304
+Sij   (+2) ,   E = -0.03306661854461
+Sir   (0)' ,   E = -0.04394334278348
+Nevpt2 Energy = -0.500862685669376
+spin 2 iroot 3
+
+WARN: Active orbitals [4] (occs = [9.46216532e-17]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00048522315008
+Si    (+1)',   E = -0.00209165781880
+Sijrs (0)  ,   E = -0.23979466679828
+Sijr  (+1) ,   E = -0.11384055318702
+Srsi  (-1) ,   E = -0.06356883524456
+Srs   (-2) ,   E = -0.00380439534969
+Sij   (+2) ,   E = -0.03292819694986
+Sir   (0)' ,   E = -0.04498711586782
+Nevpt2 Energy = -0.501500644366110
+spin 2 iroot 4
+
+WARN: Active orbitals [4] (occs = [1.66533454e-15]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00045548998216
+Si    (+1)',   E = -0.00233954811135
+Sijrs (0)  ,   E = -0.23703328325669
+Sijr  (+1) ,   E = -0.11422728554236
+Srsi  (-1) ,   E = -0.06315884624754
+Srs   (-2) ,   E = -0.00387377788700
+Sij   (+2) ,   E = -0.03482524462347
+Sir   (0)' ,   E = -0.04518595804478
+Nevpt2 Energy = -0.501099433695350
+spin 2 iroot 5
+
+WARN: Active orbitals [4] (occs = [1.33206475e-18]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00037214090147
+Si    (+1)',   E = -0.00471956553901
+Sijrs (0)  ,   E = -0.20327684479989
+Sijr  (+1) ,   E = -0.12213954412000
+Srsi  (-1) ,   E = -0.05269724544925
+Srs   (-2) ,   E = -0.00470409634661
+Sij   (+2) ,   E = -0.05099428472540
+Sir   (0)' ,   E = -0.05446620542236
+Nevpt2 Energy = -0.493369927303987
+spin 2 iroot 6
+
+WARN: Active orbitals [4] (occs = [-1.44304172e-17]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00044544335054
+Si    (+1)',   E = -0.00400866424122
+Sijrs (0)  ,   E = -0.20499725370755
+Sijr  (+1) ,   E = -0.11901070812814
+Srsi  (-1) ,   E = -0.05288269465390
+Srs   (-2) ,   E = -0.00406264857923
+Sij   (+2) ,   E = -0.05016620703972
+Sir   (0)' ,   E = -0.05198048517214
+Nevpt2 Energy = -0.487554104872439
+spin 2 iroot 7
+
+WARN: Active orbitals [4] (occs = [3.92446283e-17]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00017372838900
+Si    (+1)',   E = -0.00652026285142
+Sijrs (0)  ,   E = -0.20399683263575
+Sijr  (+1) ,   E = -0.12195851486987
+Srsi  (-1) ,   E = -0.05328065175296
+Srs   (-2) ,   E = -0.00558080786702
+Sij   (+2) ,   E = -0.05256307119137
+Sir   (0)' ,   E = -0.05458900369089
+Nevpt2 Energy = -0.498662873248271
+spin 2 iroot 8
+
+WARN: Active orbitals [4] (occs = [4.21195955e-17]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00027558916446
+Si    (+1)',   E = -0.00556879327513
+Sijrs (0)  ,   E = -0.20381509902439
+Sijr  (+1) ,   E = -0.12023876606835
+Srsi  (-1) ,   E = -0.05255293335247
+Srs   (-2) ,   E = -0.00483857711237
+Sij   (+2) ,   E = -0.05172178235191
+Sir   (0)' ,   E = -0.05172868447993
+Nevpt2 Energy = -0.490740224829014
+spin 2 iroot 9
+
+WARN: Active orbitals [4] (occs = [1.21488646e-16]) are canonicalized with external orbitals
+
+Sr    (-1)',   E = -0.00029677773487
+Si    (+1)',   E = -0.00494191016469
+Sijrs (0)  ,   E = -0.20341379764975
+Sijr  (+1) ,   E = -0.11934210014713
+Srsi  (-1) ,   E = -0.05220589287907
+Srs   (-2) ,   E = -0.00440908660237
+Sij   (+2) ,   E = -0.05045342434005
+Sir   (0)' ,   E = -0.05152479330246
+Nevpt2 Energy = -0.486587782820388
+DMET-NEVPT2 excitation energy [0.0481946  0.04822216 0.08476609 0.09701738 0.09758856 0.11561102
+ 0.11640368 0.17061966 0.17073094 0.1765843  0.17865418 0.19879681
+ 0.2202196  0.22505548 0.31202262 0.         0.05206609 0.05883418
+ 0.06395809 0.06760702 0.14473372 0.15421996 0.14597583 0.16601099
+ 0.17438084]
+DMET-NEVPT2 time 45.042893409729004
+Attempting SA-CASSCF with
+fix_spin parameter 0.5 on spin multiplicity 1
+15 states with spin multiplicity 1
+fix_spin parameter 0.5 on spin multiplicity 3
+10 states with spin multiplicity 3
+    CPU time for 2e SOC J/K1/K2 integrals  30599.43 sec, wall time    491.68 sec
+state 0 energy 0.0
+(S, MS, I), [2 2 0]	 coeff	 -0.153+0.611j	 |coeff| ** 2	 0.397
+(S, MS, I), [ 2 -2  0]	 coeff	 -0.153-0.611j	 |coeff| ** 2	 0.397
+(S, MS, I), [2 0 0]	 coeff	 0.000+0.454j	 |coeff| ** 2	 0.206
+(S, MS, I), [2 0 3]	 coeff	 -0.000+0.010j	 |coeff| ** 2	 0.000
+(S, MS, I), [ 2 -2  4]	 coeff	 -0.008+0.001j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 2 4]	 coeff	 -0.008-0.001j	 |coeff| ** 2	 0.000
+(S, MS, I), [0 0 2]	 coeff	 0.007-0.000j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 2 3]	 coeff	 -0.001-0.004j	 |coeff| ** 2	 0.000
+(S, MS, I), [ 2 -2  3]	 coeff	 -0.001+0.004j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 0 1]	 coeff	 0.000-0.003j	 |coeff| ** 2	 0.000
+state 1 energy 1.6646150522421224
+(S, MS, I), [2 0 0]	 coeff	 0.000-0.885j	 |coeff| ** 2	 0.783
+(S, MS, I), [ 2 -2  0]	 coeff	 -0.000-0.329j	 |coeff| ** 2	 0.108
+(S, MS, I), [2 2 0]	 coeff	 -0.000+0.329j	 |coeff| ** 2	 0.108
+(S, MS, I), [ 2 -2  3]	 coeff	 -0.003-0.007j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 2 3]	 coeff	 -0.003+0.007j	 |coeff| ** 2	 0.000
+(S, MS, I), [ 2 -2  1]	 coeff	 -0.005+0.003j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 2 1]	 coeff	 -0.005-0.003j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 0 3]	 coeff	 -0.000+0.005j	 |coeff| ** 2	 0.000
+(S, MS, I), [0 0 4]	 coeff	 0.005+0.000j	 |coeff| ** 2	 0.000
+(S, MS, I), [ 0  0 10]	 coeff	 0.003+0.000j	 |coeff| ** 2	 0.000
+state 2 energy 1.770126372595576
+(S, MS, I), [2 2 0]	 coeff	 -0.690-0.136j	 |coeff| ** 2	 0.495
+(S, MS, I), [ 2 -2  0]	 coeff	 -0.690+0.136j	 |coeff| ** 2	 0.495
+(S, MS, I), [2 0 0]	 coeff	 0.000-0.100j	 |coeff| ** 2	 0.010
+(S, MS, I), [ 2 -2  4]	 coeff	 0.002+0.006j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 2 4]	 coeff	 0.002-0.006j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 0 4]	 coeff	 0.000-0.006j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 0 1]	 coeff	 0.000+0.006j	 |coeff| ** 2	 0.000
+(S, MS, I), [0 0 3]	 coeff	 -0.006-0.000j	 |coeff| ** 2	 0.000
+(S, MS, I), [2 2 1]	 coeff	 0.000-0.004j	 |coeff| ** 2	 0.000
+(S, MS, I), [ 2 -2  1]	 coeff	 0.000+0.004j	 |coeff| ** 2	 0.000
+state 3 energy 10553.730149693087
+(S, MS, I), [0 0 0]	 coeff	 0.796+0.000j	 |coeff| ** 2	 0.633
+(S, MS, I), [0 0 1]	 coeff	 0.583-0.000j	 |coeff| ** 2	 0.340
+(S, MS, I), [2 0 1]	 coeff	 -0.000+0.101j	 |coeff| ** 2	 0.010
+(S, MS, I), [ 2 -2  1]	 coeff	 -0.071+0.031j	 |coeff| ** 2	 0.006
+(S, MS, I), [2 2 1]	 coeff	 -0.071-0.031j	 |coeff| ** 2	 0.006
+(S, MS, I), [ 2 -2  2]	 coeff	 -0.038-0.009j	 |coeff| ** 2	 0.002
+(S, MS, I), [2 2 2]	 coeff	 -0.038+0.009j	 |coeff| ** 2	 0.002
+(S, MS, I), [2 0 2]	 coeff	 -0.000-0.038j	 |coeff| ** 2	 0.001
+(S, MS, I), [2 2 4]	 coeff	 0.002+0.017j	 |coeff| ** 2	 0.000
+(S, MS, I), [ 2 -2  4]	 coeff	 0.002-0.017j	 |coeff| ** 2	 0.000
+mag energy [0.00000000e+00 1.66461505e+00 1.77012637e+00 1.05537301e+04
+ 1.05549254e+04 1.14254110e+04 1.14306990e+04 1.14346316e+04
+ 1.29117209e+04 1.29415772e+04 1.29443528e+04 1.40385503e+04
+ 1.40433347e+04 1.40460917e+04 1.48415724e+04 1.48492338e+04
+ 1.48503086e+04 1.86100518e+04 2.13000384e+04 2.14247704e+04]
+SISO time 494.3093991279602
+Script execution time (seconds): 744
