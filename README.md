@@ -17,10 +17,17 @@ The `embed_sim/` directory contains the in-house Python package used to perform
 the DMET calculations for single-ion magnets. The package is built on
 [PySCF](https://github.com/pyscf/pyscf).
 
+For the `3d_SIM/` benchmark set, the `AE-NEVPT2/` data were taken from our
+previous work, DOI:
+[10.1063/5.0269968](https://doi.org/10.1063/5.0269968). Those calculations were
+performed with the `liblan/` package included in this repository.
+
 ## Directory Layout
 
 - `3d_SIM/`: Benchmark calculations for the 13 3d single-ion magnets discussed in
-  the main text.
+  the main text. The `AE-NEVPT2/` data in these folders are from the previous
+  publication with DOI
+  [10.1063/5.0269968](https://doi.org/10.1063/5.0269968).
 - `DyCpttt/`: Calculations for
   $[\mathrm{(Cp^{iPr5})Dy(Cp^*)}]^+$.
 - `CeBpMe/`: Calculations for $\mathrm{Ce\text{-}Bp^{Me}}$.
@@ -29,12 +36,18 @@ the DMET calculations for single-ion magnets. The package is built on
 - `CoN3S3/`: Calculations for
   $\mathrm{[Co^{III}(N_3S_3)]^{3+}}$.
 - `embed_sim/`: In-house Python package for the embedding calculations.
+- `liblan/`: Python package used for the all-electron 3d-SIM calculations
+  reported in DOI
+  [10.1063/5.0269968](https://doi.org/10.1063/5.0269968).
 - `plot_svd.py`: Plotting script used to generate Figure 3.
 
 For each molecular system, the calculation folders are organized by method or
 embedding setup. Common subdirectories include:
 
 - `AE-NEVPT2/`: All-electron CASSCF/NEVPT2 reference calculations.
+  For `3d_SIM/`, these data are from DOI
+  [10.1063/5.0269968](https://doi.org/10.1063/5.0269968) and were generated with
+  `liblan/`.
 - `AO-DMET/`: DMET calculations using atomic-orbital-based embedding spaces.
 - `LO-DMET/`: DMET calculations using localized-orbital-based embedding spaces.
 
